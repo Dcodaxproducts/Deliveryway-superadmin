@@ -37,7 +37,7 @@ export const useCreatePermissionModule = () => {
       toast.success(toasts("permissionModuleSaved"));
       queryClient.invalidateQueries({ queryKey: ["permission-modules"] });
     },
-    onError: (err: any) => toast.error(err?.response?.data?.message || toasts("permissionModuleSaveFailed")),
+    onError: (err: any) => toast.error(toasts("permissionModuleSaveFailed")),
   });
 };
 
@@ -50,7 +50,7 @@ export const useUpdatePermissionModule = () => {
       toast.success(toasts("permissionModuleSaved"));
       queryClient.invalidateQueries({ queryKey: ["permission-modules"] });
     },
-    onError: (err: any) => toast.error(err?.response?.data?.message || toasts("permissionModuleSaveFailed")),
+    onError: (err: any) => toast.error(toasts("permissionModuleSaveFailed")),
   });
 };
 
@@ -79,7 +79,7 @@ export const useCreateStaffRole = () => {
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] });
     },
     onError: (err: any) => {
-      const message = err?.response?.data?.message || toasts("roleCreateFailed");
+      const message = toasts("roleCreateFailed");
       toast.error(message);
     },
   });
@@ -95,7 +95,7 @@ export const useUpdateStaffRole = () => {
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] });
     },
     onError: (err: any) => {
-      const message = err?.response?.data?.message || toasts("roleUpdateFailed");
+      const message = toasts("roleUpdateFailed");
       toast.error(message);
     },
   });
@@ -111,7 +111,7 @@ export const useDeleteStaffRole = () => {
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] });
     },
     onError: (err: any) => {
-      const message = err?.response?.data?.message || toasts("roleDeleteFailed");
+      const message = toasts("roleDeleteFailed");
       toast.error(message);
     },
   });

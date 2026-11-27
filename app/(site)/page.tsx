@@ -27,6 +27,7 @@ const DASHBOARD_STAT_TITLE_KEYS: Record<string, string> = {
 };
 
 export default function Home() {
+  const auditT = useTranslations("localizationAudit");
   const dashboard = useTranslations("dashboard");
   const { data, isLoading, isError } = useStats();
   const entityStats: StatItem[] = data
@@ -53,14 +54,14 @@ export default function Home() {
         {
           _id: "total-orders",
           titleKey: DASHBOARD_STAT_TITLE_KEYS.orders,
-          title: "Total Orders",
+          title: auditT("totalrders"),
           value: data.orders.total.toString(),
           footerType: "plain",
         },
         {
           _id: "total-revenue",
           titleKey: DASHBOARD_STAT_TITLE_KEYS.revenue,
-          title: "Total Revenue",
+          title: dashboard("totalRevenue"),
           value: formatMoney(data.orders.revenue, data.orders.currency),
           footerType: "plain",
         },

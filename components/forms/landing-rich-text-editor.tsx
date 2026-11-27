@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useTranslations } from "next-intl";
 import {
   Bold,
   Heading1,
@@ -24,7 +26,7 @@ type EditorCommand =
   | { type: "block"; value: "p" | "h1" | "h2" | "h3" };
 
 type ToolbarButton = {
-  label: string;
+  labelKey: string;
   icon: ComponentType<{ className?: string }>;
   action: EditorCommand;
 };
@@ -32,64 +34,64 @@ type ToolbarButton = {
 const TOOLBAR_GROUPS: ToolbarButton[][] = [
   [
     {
-      label: "Paragraph",
+      labelKey: "paragraph",
       icon: Pilcrow,
       action: { type: "block", value: "p" },
     },
     {
-      label: "Heading 1",
+      labelKey: "heading1",
       icon: Heading1,
       action: { type: "block", value: "h1" },
     },
     {
-      label: "Heading 2",
+      labelKey: "heading2",
       icon: Heading2,
       action: { type: "block", value: "h2" },
     },
     {
-      label: "Heading 3",
+      labelKey: "heading3",
       icon: Heading3,
       action: { type: "block", value: "h3" },
     },
   ],
   [
-    { label: "Bold", icon: Bold, action: { type: "command", command: "bold" } },
+    { labelKey: "bold", icon: Bold, action: { type: "command", command: "bold" } },
     {
-      label: "Italic",
+      labelKey: "italic",
       icon: Italic,
       action: { type: "command", command: "italic" },
     },
     {
-      label: "Underline",
+      labelKey: "underline",
       icon: Underline,
       action: { type: "command", command: "underline" },
     },
   ],
   [
     {
-      label: "Bulleted list",
+      labelKey: "bulletedList",
       icon: List,
       action: { type: "command", command: "insertUnorderedList" },
     },
     {
-      label: "Numbered list",
+      labelKey: "numberedList",
       icon: ListOrdered,
       action: { type: "command", command: "insertOrderedList" },
     },
   ],
   [
     {
-      label: "Undo",
+      labelKey: "undo",
       icon: Undo2,
       action: { type: "command", command: "undo" },
     },
     {
-      label: "Redo",
+      labelKey: "redo",
       icon: Redo2,
       action: { type: "command", command: "redo" },
     },
     {
-      label: "Clear formatting",
+      labelKey: "clearFormatting",
       icon: RemoveFormatting,
       action: { type: "command", command: "removeFormat" },
     },
@@ -107,6 +109,7 @@ export function LandingRichTextEditor({
   placeholder: string;
   disabled?: boolean;
 }) {
+  const auditT = useTranslations("localizationAudit");
   const editorRef = useRef<HTMLDivElement>(null);
   const latestExternalValue = useRef("");
   const [linkUrl, setLinkUrl] = useState("");
@@ -156,10 +159,10 @@ export function LandingRichTextEditor({
               const Icon = item.icon;
               return (
                 <button
-                  key={item.label}
+                  key={item.labelKey}
                   type="button"
-                  title={item.label}
-                  aria-label={item.label}
+                  title={auditT(item.labelKey)}
+                  aria-label={auditT(item.labelKey)}
                   disabled={disabled}
                   onClick={() => runCommand(item.action)}
                   className="inline-flex size-9 items-center justify-center rounded-lg text-[#475467] transition hover:bg-[#F2F4F7] hover:text-[#101828] disabled:opacity-50"
@@ -184,7 +187,7 @@ export function LandingRichTextEditor({
             }}
             placeholder="https://"
             disabled={disabled}
-            aria-label="Link URL"
+            aria-label={auditT("linkrl")}
             className="h-9 w-36 bg-transparent text-sm text-[#475467] outline-none"
           />
           <button
@@ -193,8 +196,7 @@ export function LandingRichTextEditor({
             onClick={insertLink}
             className="rounded-lg bg-[#101828] px-3 py-1.5 text-xs font-semibold text-white disabled:bg-[#D0D5DD]"
           >
-            Add
-          </button>
+            {auditT("add")}</button>
         </div>
       </div>
 

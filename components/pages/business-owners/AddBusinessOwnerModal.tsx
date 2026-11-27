@@ -104,13 +104,12 @@ const normalizeListResponse = <T,>(response: unknown): T[] => {
 const getErrorMessage = (error: unknown) => {
   if (error instanceof AxiosError) {
     return (
-      (error.response?.data as ApiErrorResponse | undefined)?.message ||
       ""
     );
   }
 
   if (error instanceof Error) {
-    return error.message || "";
+    return "";
   }
 
   return "";

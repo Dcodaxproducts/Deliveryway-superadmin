@@ -28,6 +28,7 @@ interface Props {
 }
 
 export default function OrderDetailsDialog({ open, onOpenChange, orderId }: Props) {
+  const auditT = useTranslations("localizationAudit");
     const common = useTranslations("common");
     const orders = useTranslations("orders");
     const products = useTranslations("products");
@@ -143,8 +144,7 @@ export default function OrderDetailsDialog({ open, onOpenChange, orderId }: Prop
                                 ) : (
                                     <XCircle className="size-4" />
                                 )}
-                                Cancel order
-                            </Button>
+                                {auditT("cancelrder")}</Button>
                         ) : null}
                         {canUncancel ? (
                             <Button
@@ -175,8 +175,7 @@ export default function OrderDetailsDialog({ open, onOpenChange, orderId }: Prop
                                 ) : (
                                     <RotateCcw className="size-4" />
                                 )}
-                                Refund payment
-                            </Button>
+                                {auditT("refundayment")}</Button>
                         ) : null}
                         <Button
                             onClick={() => onOpenChange(false)}

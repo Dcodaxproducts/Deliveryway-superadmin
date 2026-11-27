@@ -24,6 +24,7 @@ import {
 } from "@/lib/permission-modules";
 
 export function CreateRoleDialog() {
+  const auditT = useTranslations("localizationAudit");
   const rbac = useTranslations("rbac");
   const validation = useTranslations("validation");
   const { mutate: createRole, isPending } = useCreateStaffRole();
@@ -259,8 +260,7 @@ export function CreateRoleDialog() {
             )}
             {permissionError ? (
               <p className="mt-3 text-sm text-primary">
-                Select at least one permission action.
-              </p>
+                {auditT("selectteastneermissionction")}</p>
             ) : null}
           </div>
         </div>

@@ -76,9 +76,6 @@ export const packagePlanKeys = {
 
 const getErrorMessage = (err: any, fallback: string) => {
   return (
-    err?.response?.data?.message ||
-    err?.response?.data?.error ||
-    err?.message ||
     fallback
   );
 };
@@ -302,7 +299,7 @@ export const useSendPackageSubscriptionInvoiceEmail = () => {
     }) => sendPackageSubscriptionInvoiceEmail(id, payload),
     onSuccess: (response) => {
       toast.success(
-        response?.message || toasts("subscriptionInvoiceEmailSent"),
+        toasts("subscriptionInvoiceEmailSent"),
       );
     },
     onError: (err: any) => {
@@ -314,6 +311,7 @@ export const useSendPackageSubscriptionInvoiceEmail = () => {
 };
 
 export const useSendSubscriptionPaymentRequest = () => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -328,15 +326,16 @@ export const useSendSubscriptionPaymentRequest = () => {
       queryClient.invalidateQueries({
         queryKey: packagePlanKeys.subscriptions(),
       });
-      toast.success(response?.message || "Payment request created");
+      toast.success(toasts("paymentRequestCreated"));
     },
     onError: (err: any) => {
-      toast.error(getErrorMessage(err, "Payment request failed"));
+      toast.error(getErrorMessage(err, toasts("paymentRequestFailed")));
     },
   });
 };
 
 export const useMarkSubscriptionManualPaid = () => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -351,10 +350,10 @@ export const useMarkSubscriptionManualPaid = () => {
       queryClient.invalidateQueries({
         queryKey: packagePlanKeys.subscriptions(),
       });
-      toast.success(response?.message || "Subscription marked paid");
+      toast.success(toasts("subscriptionMarkedPaid"));
     },
     onError: (err: any) => {
-      toast.error(getErrorMessage(err, "Manual settlement failed"));
+      toast.error(getErrorMessage(err, toasts("manualSettlementFailed")));
     },
   });
 };
@@ -453,7 +452,7 @@ export const useSendWeeklyPayoutInvoiceEmail = () => {
       sendWeeklyPayoutInvoiceEmail(payload),
     onSuccess: (response) => {
       toast.success(
-        response?.message || toasts("weeklyPayoutInvoiceEmailSent"),
+        toasts("weeklyPayoutInvoiceEmailSent"),
       );
     },
     onError: (err: any) => {

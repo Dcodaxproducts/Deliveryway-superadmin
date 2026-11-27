@@ -57,7 +57,7 @@ export const useLogin = () => {
       clearAuthTokens();
       const message = err.message === "SUPER_ADMIN_REQUIRED"
         ? auth("accessDenied")
-        : err.response?.data?.message || toasts("somethingWentWrong");
+        : toasts("somethingWentWrong");
       toast.error(message);
     },
   });

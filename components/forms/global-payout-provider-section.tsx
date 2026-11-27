@@ -65,6 +65,7 @@ function CredentialField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const auditT = useTranslations("localizationAudit");
   const [isReplacing, setIsReplacing] = useState(!savedValue);
 
   useEffect(() => {
@@ -85,7 +86,7 @@ function CredentialField({
             className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           >
             <RotateCcw size={13} aria-hidden="true" />
-            {isReplacing ? "Keep saved" : "Replace"}
+            {auditT(isReplacing ? "keepSaved" : "replace")}
           </button>
         ) : null}
       </div>
@@ -99,7 +100,7 @@ function CredentialField({
           type="password"
           value={isReplacing ? value : (savedValue ?? "")}
           readOnly={!isReplacing}
-          placeholder={isReplacing ? "Enter credential" : undefined}
+          placeholder={isReplacing ? auditT("enterCredential") : undefined}
           onChange={(event) => onChange(event.target.value)}
           autoComplete="new-password"
           className={`h-12 rounded-[11px] border-slate-300 pl-10 pr-3 ${!isReplacing ? "bg-slate-50 font-mono text-slate-700" : "bg-white"}`}
@@ -107,14 +108,14 @@ function CredentialField({
       </div>
       {savedValue && !isReplacing ? (
         <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-          <CheckCircle2 size={13} aria-hidden="true" /> Saved securely
-        </p>
+          <CheckCircle2 size={13} aria-hidden="true" /> {auditT("savedecurely")}</p>
       ) : null}
     </div>
   );
 }
 
 export function GlobalPayoutProviderSection() {
+  const auditT = useTranslations("localizationAudit");
   const t = useTranslations("globalSettings");
   const { data, isLoading } = useGlobalPayoutProviderSettings();
   const configure = useConfigureGlobalPayoutProvider();
@@ -234,8 +235,7 @@ export function GlobalPayoutProviderSection() {
                   {provider === "STRIPE" ? "Stripe" : "PayPal"}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Customer checkout provider
-                </p>
+                  {auditT("customerheckoutrovider")}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -317,8 +317,8 @@ export function GlobalPayoutProviderSection() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SANDBOX">Sandbox</SelectItem>
-                    <SelectItem value="LIVE">Live</SelectItem>
+                    <SelectItem value="SANDBOX">{auditT("sandbox")}</SelectItem>
+                    <SelectItem value="LIVE">{auditT("live")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-slate-500">
@@ -345,7 +345,7 @@ export function GlobalPayoutProviderSection() {
             className="mt-6 h-12 w-full rounded-[11px] shadow-[0_8px_20px_rgba(204,0,0,0.18)] active:scale-[0.98]"
           >
             <Save size={16} aria-hidden="true" />
-            {configure.isPending ? "Saving…" : t("saveGlobalPayoutProvider")}
+            {configure.isPending ? t("saving") : t("saveGlobalPayoutProvider")}
           </Button>
         </div>
       </article>
@@ -374,8 +374,7 @@ export function GlobalPayoutProviderSection() {
           </p>
         </div>
         <div className="flex w-fit items-center gap-2 rounded-[11px] bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">
-          <ShieldCheck size={15} aria-hidden="true" /> Encrypted at rest
-        </div>
+          <ShieldCheck size={15} aria-hidden="true" /> {auditT("encryptedtest")}</div>
       </div>
       <div className="grid items-stretch gap-5 lg:grid-cols-2">
         {renderProvider("STRIPE")}

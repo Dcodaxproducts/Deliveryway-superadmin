@@ -21,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${onest.className} bg-[#F5F5F5]`}>
         <Provider>
           <AuthGuard>{children}</AuthGuard>

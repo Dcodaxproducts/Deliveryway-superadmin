@@ -38,7 +38,7 @@ export const useUpdateProductStatus = () => {
       toast.success(products("statusUpdated"));
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.message || products("statusUpdateFailed"));
+      toast.error(products("statusUpdateFailed"));
     },
   });
 };
@@ -54,7 +54,7 @@ export const useDeleteProduct = () => {
       toast.success(products("deleted"));
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.message || products("deleteFailed"));
+      toast.error(products("deleteFailed"));
     },
   });
 };

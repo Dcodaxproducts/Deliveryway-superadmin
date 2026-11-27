@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import {
   approveRestaurantPayoutRequest,
@@ -18,7 +19,7 @@ export const payoutRequestKeys = {
 type ApiError = Error & { response?: { data?: { message?: string } } };
 
 const getErrorMessage = (error: ApiError, fallback: string) =>
-  error.response?.data?.message ?? fallback;
+  fallback;
 
 export const useRestaurantWallet = (restaurantId?: string | null) =>
   useQuery({
@@ -35,36 +36,39 @@ export const useRestaurantPayoutRequests = (restaurantId?: string | null) =>
   });
 
 export const useApproveRestaurantPayoutRequest = (restaurantId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: string) => approveRestaurantPayoutRequest(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
-      toast.success("Payout request approved");
+      toast.success(toasts("payoutRequestApproved"));
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, "Unable to approve payout request"));
+      toast.error(toasts("payoutRequestApproveFailed"));
     },
   });
 };
 
 export const useRejectRestaurantPayoutRequest = (restaurantId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (id: string) => rejectRestaurantPayoutRequest(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
-      toast.success("Payout request rejected");
+      toast.success(toasts("payoutRequestRejected"));
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, "Unable to reject payout request"));
+      toast.error(toasts("payoutRequestRejectFailed"));
     },
   });
 };
 
 export const useMarkRestaurantPayoutRequestPaid = (restaurantId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -73,10 +77,10 @@ export const useMarkRestaurantPayoutRequestPaid = (restaurantId?: string | null)
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: payoutRequestKeys.wallet(restaurantId) });
       queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
-      toast.success("Payout request marked paid");
+      toast.success(toasts("payoutRequestPaid"));
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, "Unable to mark payout paid"));
+      toast.error(toasts("payoutRequestPaidFailed"));
     },
   });
 };

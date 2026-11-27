@@ -31,8 +31,7 @@ export const useGetSystemHealthOverview = () => {
     if (query.error) {
       const err: any = query.error;
       toast.error(
-        err?.response?.data?.message ||
-          toasts("systemHealthOverviewFetchFailed")
+        toasts("systemHealthOverviewFetchFailed")
       );
     }
   }, [query.error, toasts]);
@@ -57,8 +56,7 @@ export const useGetRequestMetrics = (range: string = "hour") => {
     if (query.error) {
       const err: any = query.error;
       toast.error(
-        err?.response?.data?.message ||
-          toasts("requestMetricsFetchFailed")
+        toasts("requestMetricsFetchFailed")
       );
     }
   }, [query.error, toasts]);
@@ -83,8 +81,7 @@ export const useGetRequestLogs = (limit: number = 20) => {
     if (query.error) {
       const err: any = query.error;
       toast.error(
-        err?.response?.data?.message ||
-          toasts("requestLogsFetchFailed")
+        toasts("requestLogsFetchFailed")
       );
     }
   }, [query.error, toasts]);
@@ -112,8 +109,7 @@ export const useGetIntegrationLogs = (
     if (query.error) {
       const err: any = query.error;
       toast.error(
-        err?.response?.data?.message ||
-          toasts("integrationLogsFetchFailed")
+        toasts("integrationLogsFetchFailed")
       );
     }
   }, [query.error, toasts]);

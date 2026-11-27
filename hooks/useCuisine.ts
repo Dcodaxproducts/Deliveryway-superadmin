@@ -20,7 +20,7 @@ type ApiError = {
 };
 
 const getErrorMessage = (error: ApiError, fallback: string) =>
-  error.response?.data?.message || fallback;
+  fallback;
 
 export const useGetCuisines = (params?: CuisineListParams) => {
   return useQuery({

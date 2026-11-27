@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ export const PasswordInput = forwardRef<
   HTMLInputElement,
   React.ComponentProps<typeof Input>
 >(({ className, ...props }, ref) => {
+  const common = useTranslations("common");
   const [isVisible, setIsVisible] = useState(false);
 
   return (
@@ -22,7 +24,7 @@ export const PasswordInput = forwardRef<
       />
       <button
         type="button"
-        aria-label={isVisible ? "Hide password" : "Show password"}
+        aria-label={common(isVisible ? "hidePassword" : "showPassword")}
         onClick={() => setIsVisible((current) => !current)}
         className="absolute right-3 top-[26px] -translate-y-1/2 text-gray-500 hover:text-gray-900"
       >

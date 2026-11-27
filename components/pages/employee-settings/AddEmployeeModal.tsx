@@ -259,7 +259,7 @@ export default function EmployeeInvitationModal({
     } catch (err: any) {
       console.error("API Error:", err);
 
-      toast.error(err?.response?.data?.message || toasts("somethingWentWrong"));
+      toast.error(toasts("somethingWentWrong"));
     } finally {
       setLoading(false);
     }
@@ -545,6 +545,7 @@ function AccessPicker({
   onAdd: () => void;
   onRemove: (id: string) => void;
 }) {
+  const auditT = useTranslations("localizationAudit");
   return (
     <div className="space-y-1">
       <label className="text-sm font-medium">{label}</label>
@@ -568,8 +569,7 @@ function AccessPicker({
           onClick={onAdd}
           disabled={!value || disabled}
         >
-          Add
-        </Button>
+          {auditT("add")}</Button>
       </div>
       {selected.length > 0 ? (
         <div className="mt-2 flex flex-wrap gap-2">

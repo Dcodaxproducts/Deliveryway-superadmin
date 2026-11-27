@@ -19,11 +19,11 @@ type ErrorResponse = {
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof AxiosError) {
-    return (error.response?.data as ErrorResponse | undefined)?.message || fallback;
+    return fallback;
   }
 
   if (error instanceof Error) {
-    return error.message || fallback;
+    return fallback;
   }
 
   return fallback;
@@ -49,7 +49,7 @@ export const useUpdateGlobalPaymentMethodsMutation = () => {
         queryKey: GLOBAL_PAYMENT_METHODS_QUERY_KEY,
       });
 
-      toast.success(response.message || toasts("paymentMethodsUpdated"));
+      toast.success(toasts("paymentMethodsUpdated"));
     },
 
     onError: (error: unknown) => {

@@ -47,6 +47,7 @@ export default function RestaurantForm({
   restaurantId,
   initialData
 }: RestaurantFormProps) {
+  const auditT = useTranslations("localizationAudit");
   const router = useRouter()
   const common = useTranslations("common")
   const restaurants = useTranslations("restaurants")
@@ -331,7 +332,7 @@ const removeCover = () => {
 
         <FormGroup
           label={restaurants("bio")}
-          placeholder="Tell us about your brand"
+          placeholder={auditT("tellsboutourrand")}
           error={errors.bio?.message}
           {...register("bio")}
         />

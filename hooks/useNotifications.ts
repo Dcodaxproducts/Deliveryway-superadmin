@@ -42,7 +42,6 @@ export const useUpdateNotificationSettings = () => {
 
     onError: (err: any) => {
       toast.error(
-          err?.response?.data?.message ||
           toasts("notificationSettingsUpdateFailed")
       );
     },

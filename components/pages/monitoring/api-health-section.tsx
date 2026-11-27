@@ -33,6 +33,7 @@ const getStatus = (percentage: number): StatusType => {
 
 
 export const ApiHealthSection = () => {
+  const auditT = useTranslations("localizationAudit");
   const monitoring = useTranslations("monitoring");
   const { data, isLoading, isFetching } = useGetRequestMetrics("hour");
 
@@ -115,7 +116,7 @@ export const ApiHealthSection = () => {
         </p>
 
         <p className="text-xs text-gray mt-1">
-          P95: {summary?.p95LatencyMs ?? 0} ms
+          {auditT("p95")}{summary?.p95LatencyMs ?? 0} ms
         </p>
       </Card>
     </>

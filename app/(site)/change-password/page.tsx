@@ -39,7 +39,7 @@ export default function ChangePasswordPage() {
       toast.success(t("success"));
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.message ?? t("error"));
+      toast.error(t("error"));
     },
   });
 

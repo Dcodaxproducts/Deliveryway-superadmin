@@ -254,6 +254,7 @@ export default function BusinessOwnerTable({
   search: string;
   setExportData?: (data: any[]) => void;
 }) {
+  const auditT = useTranslations("localizationAudit");
   const common = useTranslations("common");
   const businessOwnersText = useTranslations("businessOwners");
   const dialogs = useTranslations("dialogs");
@@ -381,7 +382,7 @@ export default function BusinessOwnerTable({
 
   const handleSendPaymentRequest = (item: BusinessOwnerRow) => {
     if (!item.subscriptionId) {
-      toast.error("Subscription id is missing");
+      toast.error(auditT("subscriptiondsissing"));
       return;
     }
 
@@ -401,7 +402,7 @@ export default function BusinessOwnerTable({
 
   const handleOpenManualPaid = (item: BusinessOwnerRow) => {
     if (!item.subscriptionId) {
-      toast.error("Subscription id is missing");
+      toast.error(auditT("subscriptiondsissing"));
       return;
     }
 
@@ -418,7 +419,7 @@ export default function BusinessOwnerTable({
     const note = manualPaidForm.note.trim();
 
     if (!paymentReference || !receiptUrl || !note) {
-      toast.error("Reference, receipt and note are required");
+      toast.error(auditT("referenceeceiptndotereequired"));
       return;
     }
 
@@ -748,8 +749,7 @@ export default function BusinessOwnerTable({
                                     ) : (
                                       <Send size={15} />
                                     )}
-                                    Send payment request
-                                  </button>
+                                    {auditT("sendaymentequest")}</button>
 
                                   <button
                                     type="button"
@@ -757,8 +757,7 @@ export default function BusinessOwnerTable({
                                     className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
                                   >
                                     <ReceiptText size={15} />
-                                    Mark manual paid
-                                  </button>
+                                    {auditT("markanualaid")}</button>
 
                                   <div className="my-1 h-px bg-gray-100" />
                                 </>
