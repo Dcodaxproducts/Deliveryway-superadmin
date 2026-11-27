@@ -47,7 +47,7 @@ export const useUpdateGlobalSettings = () => {
 
     onError: (err: ApiError) => {
       toast.error(
-        err?.response?.data?.message || toasts("settingsUpdateFailed"),
+        toasts("settingsUpdateFailed"),
       );
     },
   });
@@ -74,7 +74,7 @@ export const useUpdateGlobalTaxTypes = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err?.response?.data?.message || toasts("settingsUpdateFailed"),
+        toasts("settingsUpdateFailed"),
       );
     },
   });

@@ -108,9 +108,6 @@ const getErrorMessage = (error: unknown) => {
   };
 
   return (
-    maybeError.response?.data?.message ||
-    maybeError.response?.data?.error ||
-    maybeError.message ||
     null
   );
 };

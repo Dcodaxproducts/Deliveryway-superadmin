@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import {
   createRestaurantStripeTransfer,
@@ -24,6 +25,7 @@ export const useRestaurantStripeAccount = (restaurantId?: string | null) =>
   });
 
 export const useUpdateRestaurantStripeAccount = () => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -38,17 +40,16 @@ export const useUpdateRestaurantStripeAccount = () => {
       queryClient.invalidateQueries({
         queryKey: stripeAccountKeys.detail(variables.restaurantId),
       });
-      toast.success("Stripe account settings saved");
+      toast.success(toasts("stripeAccountSaved"));
     },
     onError: (error: ApiError) => {
-      toast.error(
-        error.response?.data?.message ?? "Unable to save Stripe account settings"
-      );
+      toast.error(toasts("stripeAccountSaveFailed"));
     },
   });
 };
 
 export const useCreateRestaurantStripeTransfer = () => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -63,10 +64,10 @@ export const useCreateRestaurantStripeTransfer = () => {
       queryClient.invalidateQueries({
         queryKey: stripeAccountKeys.detail(variables.restaurantId),
       });
-      toast.success("Stripe transfer created");
+      toast.success(toasts("stripeTransferCreated"));
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.message ?? "Unable to create transfer");
+      toast.error(toasts("stripeTransferFailed"));
     },
   });
 };

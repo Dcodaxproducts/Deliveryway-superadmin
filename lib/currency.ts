@@ -1,6 +1,7 @@
 export const DEFAULT_DISPLAY_CURRENCY = "EUR";
 
 let globalDisplayCurrency = DEFAULT_DISPLAY_CURRENCY;
+let globalDisplayLocale = "en";
 
 export const normalizeCurrency = (currency?: string | null) => {
   const normalized = currency?.trim().toUpperCase();
@@ -13,6 +14,10 @@ export const setGlobalDisplayCurrency = (currency?: string | null) => {
 };
 
 export const getGlobalDisplayCurrency = () => globalDisplayCurrency;
+
+export const setGlobalDisplayLocale = (locale?: string | null) => {
+  globalDisplayLocale = locale === "de" ? "de-DE" : "en-GB";
+};
 
 export const resolveCurrency = (...candidates: Array<string | null | undefined>) => {
   return normalizeCurrency(globalDisplayCurrency || candidates.find(Boolean));
@@ -31,7 +36,7 @@ export const formatMoney = (
     options?.minimumFractionDigits ?? Math.min(2, maximumFractionDigits);
 
   try {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(globalDisplayLocale, {
       style: "currency",
       currency: resolvedCurrency,
       minimumFractionDigits,

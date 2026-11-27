@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Check, Loader2, RefreshCw, Send, X } from "lucide-react";
 
@@ -17,11 +19,32 @@ import {
 } from "@/hooks/usePayoutProviders";
 import type { PayoutProvider } from "@/services/payoutProviders";
 
+const providerStatusKey = (status: string) => {
+  const keys: Record<string, string> = {
+    REQUESTED: "requested",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+  };
+  return keys[status] ?? "unknown";
+};
+
+const publicDetailKey = (key: string) => {
+  const keys: Record<string, string> = {
+    environment: "environment",
+    accountId: "accountId",
+    payoutEmail: "payoutEmail",
+    credentialsConfigured: "credentialsConfigured",
+  };
+  return keys[key] ?? "unknown";
+};
+
 export function PayoutProviderPanel({
   restaurantId,
 }: {
   restaurantId: string;
 }) {
+  const auditT = useTranslations("localizationAudit");
+  const statusT = useTranslations("statusLabels");
   const settings = usePayoutProviderSettings(restaurantId);
   const approve = useApprovePayoutProviderRequest(restaurantId);
   const reject = useRejectPayoutProviderRequest(restaurantId);
@@ -117,13 +140,9 @@ export function PayoutProviderPanel({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-dark">
-            Stripe & PayPal payout providers
-          </h3>
+            {auditT("stripeaypalayoutroviders")}</h3>
           <p className="mt-1 text-sm text-gray">
-            Configure each restaurant payout provider here, then transfer
-            wallet funds through the enabled provider. Secrets are encrypted,
-            masked, and never returned by the API.
-          </p>
+            {auditT("configureachestaurantayoutrovidererehenransferalletunds")}</p>
         </div>
         <Button
           type="button"
@@ -136,25 +155,19 @@ export function PayoutProviderPanel({
           ) : (
             <RefreshCw className="mr-2 size-4" />
           )}
-          Refresh
-        </Button>
+          {auditT("refresh")}</Button>
       </div>
 
       <div className="space-y-3 rounded-[10px] border border-[#e9eaee] p-4">
         <div>
           <h4 className="text-sm font-semibold text-dark">
-            Restaurant payout credentials
-          </h4>
+            {auditT("restaurantayoutredentials")}</h4>
           <p className="mt-1 text-xs text-gray">
-            Saving replaces the selected provider configuration for this
-            restaurant. Existing secrets stay hidden; enter a new secret only
-            when replacing PayPal credentials.
-          </p>
+            {auditT("savingeplacesheelectedrovideronfigurationorhisestaurant")}</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <label className="space-y-1 text-xs font-medium text-dark">
-            Provider
-            <select
+            {auditT("provider")}<select
               className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
               value={provider}
               onChange={(event) =>
@@ -167,8 +180,7 @@ export function PayoutProviderPanel({
           </label>
           {provider === "STRIPE" ? (
             <label className="space-y-1 text-xs font-medium text-dark">
-              Connected account ID
-              <Input
+              {auditT("connectedccountd")}<Input
                 value={stripeAccountId}
                 onChange={(event) => setStripeAccountId(event.target.value)}
                 placeholder="acct_..."
@@ -178,28 +190,25 @@ export function PayoutProviderPanel({
           ) : (
             <>
               <label className="space-y-1 text-xs font-medium text-dark">
-                PayPal client ID
-                <Input
+                {auditT("paypallientd")}<Input
                   value={paypalClientId}
                   onChange={(event) => setPaypalClientId(event.target.value)}
-                  placeholder="PayPal REST app client ID"
+                  placeholder={auditT("paypalestpplientd")}
                   autoComplete="off"
                 />
               </label>
               <label className="space-y-1 text-xs font-medium text-dark">
-                PayPal client secret
-                <PasswordInput
+                {auditT("paypallientecret")}<PasswordInput
                   value={paypalClientSecret}
                   onChange={(event) =>
                     setPaypalClientSecret(event.target.value)
                   }
-                  placeholder="Enter replacement secret"
+                  placeholder={auditT("entereplacementecret")}
                   autoComplete="new-password"
                 />
               </label>
               <label className="space-y-1 text-xs font-medium text-dark">
-                Payout recipient email
-                <Input
+                {auditT("payoutecipientmail")}<Input
                   type="email"
                   value={paypalRecipientEmail}
                   onChange={(event) =>
@@ -209,8 +218,7 @@ export function PayoutProviderPanel({
                 />
               </label>
               <label className="space-y-1 text-xs font-medium text-dark">
-                Environment
-                <select
+                {auditT("environment")}<select
                   className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
                   value={paypalEnvironment}
                   onChange={(event) =>
@@ -219,18 +227,17 @@ export function PayoutProviderPanel({
                     )
                   }
                 >
-                  <option value="LIVE">Live</option>
-                  <option value="SANDBOX">Sandbox</option>
+                  <option value="LIVE">{auditT("live")}</option>
+                  <option value="SANDBOX">{auditT("sandbox")}</option>
                 </select>
               </label>
             </>
           )}
           <label className="space-y-1 text-xs font-medium text-dark md:col-span-2">
-            Configuration note
-            <Input
+            {auditT("configurationote")}<Input
               value={configurationNote}
               onChange={(event) => setConfigurationNote(event.target.value)}
-              placeholder="Optional internal note"
+              placeholder={auditT("optionalnternalote")}
             />
           </label>
         </div>
@@ -244,14 +251,12 @@ export function PayoutProviderPanel({
           ) : (
             <Check className="mr-2 size-4" />
           )}
-          Save & enable provider
-        </Button>
+          {auditT("savenablerovider")}</Button>
       </div>
 
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-dark">
-          Configuration requests
-        </h4>
+          {auditT("configurationequests")}</h4>
         {settings.data?.requests.length ? (
           settings.data.requests.map((request) => (
             <div
@@ -260,35 +265,41 @@ export function PayoutProviderPanel({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-dark">{request.provider}</p>
+                  <p className="font-semibold text-dark">
+                    {statusT(request.provider === "STRIPE" ? "providerStripe" : "providerPaypal")}
+                  </p>
                   <p className="text-xs text-gray">
-                    Status: {request.status} · Credentials submitted:{" "}
-                    {request.credentialsSubmitted ? "Yes" : "No"}
+                    {auditT("status2")}
+                    {statusT(providerStatusKey(request.status))}{" "}
+                    {auditT("redentialsubmitted")}{" "}
+                    {statusT(request.credentialsSubmitted ? "yes" : "no")}
                   </p>
                 </div>
                 <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-dark">
-                  {request.status}
+                  {statusT(providerStatusKey(request.status))}
                 </span>
               </div>
               <p className="break-all text-xs text-gray">
                 {Object.entries(request.publicDetails)
-                  .map(([key, value]) => `${key}: ${String(value)}`)
+                  .map(([key, value]) =>
+                    `${statusT(publicDetailKey(key))}: ${String(value)}`,
+                  )
                   .join(" · ")}
               </p>
               {request.note ? (
-                <p className="text-xs text-gray">Owner note: {request.note}</p>
+                <p className="text-xs text-gray">{auditT("ownerote")}{request.note}</p>
               ) : null}
               {request.status === "REQUESTED" ? (
                 <>
                   <Input
                     value={reviewNote}
                     onChange={(event) => setReviewNote(event.target.value)}
-                    placeholder="Approval note (optional)"
+                    placeholder={auditT("approvaloteptional")}
                   />
                   <Input
                     value={rejectionReason}
                     onChange={(event) => setRejectionReason(event.target.value)}
-                    placeholder="Rejection reason"
+                    placeholder={auditT("rejectioneason")}
                   />
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -302,8 +313,7 @@ export function PayoutProviderPanel({
                       disabled={approve.isPending || reject.isPending}
                     >
                       <Check className="mr-2 size-4" />
-                      Approve & activate
-                    </Button>
+                      {auditT("approvectivate")}</Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -320,8 +330,7 @@ export function PayoutProviderPanel({
                       }
                     >
                       <X className="mr-2 size-4" />
-                      Reject
-                    </Button>
+                      {auditT("reject")}</Button>
                   </div>
                 </>
               ) : null}
@@ -329,20 +338,16 @@ export function PayoutProviderPanel({
           ))
         ) : (
           <p className="rounded-[10px] bg-gray-50 px-3 py-3 text-sm text-gray">
-            No Stripe or PayPal configuration requests submitted.
-          </p>
+            {auditT("notriperaypalonfigurationequestsubmitted")}</p>
         )}
       </div>
 
       <div className="space-y-3">
         <div>
           <h4 className="text-sm font-semibold text-dark">
-            Approved provider activation
-          </h4>
+            {auditT("approvedroviderctivation")}</h4>
           <p className="mt-1 text-xs text-gray">
-            Enable or disable each approved gateway for this restaurant.
-            Disabled providers cannot be used for automated payouts.
-          </p>
+            {auditT("enablerisableachpprovedatewayorhisestaurantisabledrovid")}</p>
         </div>
         {settings.data?.configurations.length ? (
           settings.data.configurations.map((configuration) => (
@@ -355,13 +360,13 @@ export function PayoutProviderPanel({
                   {configuration.provider === "PAYPAL" ? "PayPal" : "Stripe"}
                 </p>
                 <p className="text-xs text-gray">
-                  Credentials configured:{" "}
-                  {configuration.credentialsConfigured ? "Yes" : "No"}
+                  {auditT("credentialsonfigured")}{" "}
+                  {statusT(configuration.credentialsConfigured ? "yes" : "no")}
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold text-gray">
-                  {configuration.enabled ? "Enabled" : "Disabled"}
+                  {statusT(configuration.enabled ? "enabled" : "disabled")}
                 </span>
                 <Switch
                   checked={configuration.enabled}
@@ -372,32 +377,32 @@ export function PayoutProviderPanel({
                     })
                   }
                   disabled={setProviderEnabled.isPending}
-                  aria-label={`${configuration.enabled ? "Disable" : "Enable"} ${configuration.provider} payouts`}
+                  aria-label={statusT(
+                    configuration.enabled
+                      ? "disableProviderPayouts"
+                      : "enableProviderPayouts",
+                    { provider: statusT(configuration.provider === "PAYPAL" ? "providerPaypal" : "providerStripe") },
+                  )}
                 />
               </div>
             </div>
           ))
         ) : (
           <p className="rounded-[10px] bg-gray-50 px-3 py-3 text-sm text-gray">
-            Approve a Stripe or PayPal request before enabling it.
-          </p>
+            {auditT("approvetriperaypalequesteforenablingt")}</p>
         )}
       </div>
 
       <div className="space-y-3 rounded-[10px] bg-gray-50 p-4">
         <div>
           <h4 className="text-sm font-semibold text-dark">
-            Automated provider payout
-          </h4>
+            {auditT("automatedroviderayout")}</h4>
           <p className="mt-1 text-xs text-gray">
-            The wallet is debited only after Stripe or PayPal confirms the
-            transfer. Retrying uses the same idempotency key.
-          </p>
+            {auditT("thealletsebitednlyftertriperaypalonfirmsheransferetryin")}</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <label className="space-y-1 text-xs font-medium text-dark">
-            Provider
-            <select
+            {auditT("provider")}<select
               className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
               value={provider}
               onChange={(event) =>
@@ -409,8 +414,7 @@ export function PayoutProviderPanel({
             </select>
           </label>
           <label className="space-y-1 text-xs font-medium text-dark">
-            Amount
-            <Input
+            {auditT("amount")}<Input
               inputMode="decimal"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
@@ -418,8 +422,7 @@ export function PayoutProviderPanel({
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-dark">
-            Currency
-            <Input
+            {auditT("currency")}<Input
               value={currency}
               onChange={(event) =>
                 setCurrency(event.target.value.toUpperCase())
@@ -428,11 +431,10 @@ export function PayoutProviderPanel({
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-dark">
-            Description
-            <Input
+            {auditT("description")}<Input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Restaurant payout"
+              placeholder={auditT("restaurantayout")}
             />
           </label>
         </div>
@@ -451,12 +453,10 @@ export function PayoutProviderPanel({
           ) : (
             <Send className="mr-2 size-4" />
           )}
-          Transfer & debit wallet
-        </Button>
+          {auditT("transferebitallet")}</Button>
         {!selectedProviderEnabled ? (
           <p className="text-xs text-amber-700">
-            {provider} is not approved for this restaurant.
-          </p>
+            {provider} {auditT("isotpprovedorhisestaurant")}</p>
         ) : null}
       </div>
     </section>

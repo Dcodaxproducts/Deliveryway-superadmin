@@ -1,0 +1,297 @@
+{
+  "description": "Exact, language-neutral strings that may remain visible without translation. Entries require a concrete reason; UI prose and API/DTO status labels are never allowed.",
+  "entries": [
+    {
+      "text": "#FF0000",
+      "reason": "Hex color example"
+    },
+    {
+      "text": "0.00 or -25.00",
+      "reason": "Locale-independent numeric example"
+    },
+    {
+      "text": "AED",
+      "reason": "ISO 4217 currency code"
+    },
+    {
+      "text": "API",
+      "reason": "Technical acronym used as a proper label"
+    },
+    {
+      "text": "Asia/Karachi",
+      "reason": "IANA time-zone identifier"
+    },
+    {
+      "text": "BANK-TXN-123",
+      "reason": "Reference-code example"
+    },
+    {
+      "text": "BIC",
+      "reason": "Bank identifier acronym"
+    },
+    {
+      "text": "Berlin",
+      "reason": "Place-name example"
+    },
+    {
+      "text": "Best meals in town",
+      "reason": "Example user-authored marketing copy"
+    },
+    {
+      "text": "Best pizza in town",
+      "reason": "Example user-authored marketing copy"
+    },
+    {
+      "text": "CSV",
+      "reason": "File format acronym"
+    },
+    {
+      "text": "DeliveryWay",
+      "reason": "Product brand"
+    },
+    {
+      "text": "DeliveryWay Super Admin",
+      "reason": "Product name"
+    },
+    {
+      "text": "DeliveryWays",
+      "reason": "Registered product name"
+    },
+    {
+      "text": "Doe",
+      "reason": "Example family name"
+    },
+    {
+      "text": "EUR",
+      "reason": "ISO 4217 currency code"
+    },
+    {
+      "text": "Europe/Berlin",
+      "reason": "IANA time-zone identifier"
+    },
+    {
+      "text": "Europe/London",
+      "reason": "IANA time-zone identifier"
+    },
+    {
+      "text": "Europe/Vienna",
+      "reason": "IANA time-zone identifier"
+    },
+    {
+      "text": "Europe/Zurich",
+      "reason": "IANA time-zone identifier"
+    },
+    {
+      "text": "Excel",
+      "reason": "Product/file format name"
+    },
+    {
+      "text": "GBP",
+      "reason": "ISO 4217 currency code"
+    },
+    {
+      "text": "Germany",
+      "reason": "Country proper name in an address example"
+    },
+    {
+      "text": "IBAN",
+      "reason": "International banking identifier acronym"
+    },
+    {
+      "text": "Inter",
+      "reason": "Font family name"
+    },
+    {
+      "text": "John",
+      "reason": "Example given name"
+    },
+    {
+      "text": "KM",
+      "reason": "Distance unit symbol"
+    },
+    {
+      "text": "Lato",
+      "reason": "Font family name"
+    },
+    {
+      "text": "Manrope",
+      "reason": "Font family name"
+    },
+    {
+      "text": "Montserrat",
+      "reason": "Font family name"
+    },
+    {
+      "text": "Nunito Sans",
+      "reason": "Font family name"
+    },
+    {
+      "text": "Open Sans",
+      "reason": "Font family name"
+    },
+    {
+      "text": "PDF",
+      "reason": "File format name"
+    },
+    {
+      "text": "PKR",
+      "reason": "ISO 4217 currency code"
+    },
+    {
+      "text": "POS",
+      "reason": "Point-of-sale acronym"
+    },
+    {
+      "text": "PayPal",
+      "reason": "Provider brand"
+    },
+    {
+      "text": "PayPal Payouts",
+      "reason": "Provider product name"
+    },
+    {
+      "text": "Pizza Hut",
+      "reason": "Example restaurant proper name"
+    },
+    {
+      "text": "Poppins",
+      "reason": "Font family name"
+    },
+    {
+      "text": "Riverside Hospitality",
+      "reason": "Example company proper name"
+    },
+    {
+      "text": "Riverside Kitchen",
+      "reason": "Example restaurant proper name"
+    },
+    {
+      "text": "Roboto",
+      "reason": "Font family name"
+    },
+    {
+      "text": "SMS",
+      "reason": "Messaging acronym"
+    },
+    {
+      "text": "Stripe",
+      "reason": "Provider brand"
+    },
+    {
+      "text": "Stripe Connect",
+      "reason": "Provider product name"
+    },
+    {
+      "text": "Super Admin",
+      "reason": "Role name used as product label"
+    },
+    {
+      "text": "USD",
+      "reason": "ISO 4217 currency code"
+    },
+    {
+      "text": "UTC",
+      "reason": "Time-zone identifier"
+    },
+    {
+      "text": "Whatsapp",
+      "reason": "Service brand"
+    },
+    {
+      "text": "acct_...",
+      "reason": "Stripe account identifier example"
+    },
+    {
+      "text": "flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-center lg:justify-between w-full",
+      "reason": "CSS class string detected through a typed property named title"
+    },
+    {
+      "text": "https://",
+      "reason": "URL scheme example"
+    },
+    {
+      "text": "https://business.example",
+      "reason": "Example URL"
+    },
+    {
+      "text": "https://dashboard.stripe.com/...",
+      "reason": "Provider URL example"
+    },
+    {
+      "text": "https://facebook.com/restaurant",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://facebook.com/riversidehospitality",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://instagram.com/restaurant",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://instagram.com/riversidehospitality",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://linkedin.com/company/riversidehospitality",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://tiktok.com/@restaurant",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "https://youtube.com/@restaurant",
+      "reason": "Example social URL"
+    },
+    {
+      "text": "kitchen-display",
+      "reason": "Machine identifier example"
+    },
+    {
+      "text": "ms",
+      "reason": "Latency unit symbol"
+    },
+    {
+      "text": "orders.restaurant.example",
+      "reason": "Example domain"
+    },
+    {
+      "text": "owner@brand.com",
+      "reason": "Example email address"
+    },
+    {
+      "text": "p-2 rounded-lg text-primary",
+      "reason": "CSS class string detected through a typed property named label"
+    },
+    {
+      "text": "pagination",
+      "reason": "Machine module identifier example"
+    },
+    {
+      "text": "payments@restaurant.de",
+      "reason": "Example email address"
+    },
+    {
+      "text": "read,write,manage",
+      "reason": "Permission-code example"
+    },
+    {
+      "text": "support@restaurant.example",
+      "reason": "Example email address"
+    },
+    {
+      "text": "text-sm text-dark",
+      "reason": "CSS class string detected through a typed property named label"
+    },
+    {
+      "text": "www.yourdomain.com",
+      "reason": "Example domain"
+    },
+    {
+      "text": "x",
+      "reason": "Count suffix"
+    }
+  ]
+}

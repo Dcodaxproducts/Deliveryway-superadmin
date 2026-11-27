@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { CreditCard, Loader2, Send, Save } from "lucide-react";
@@ -22,6 +24,8 @@ type StripeAccountPanelProps = {
 };
 
 export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
+  const auditT = useTranslations("localizationAudit");
+  const statusT = useTranslations("statusLabels");
   const accountQuery = useRestaurantStripeAccount(restaurantId);
   const globalSettingsQuery = useGetGlobalSettings();
   const updateAccount = useUpdateRestaurantStripeAccount();
@@ -110,12 +114,10 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <CreditCard className="size-5 text-primary" />
-            <h3 className="text-lg font-semibold text-dark">Stripe account</h3>
+            <h3 className="text-lg font-semibold text-dark">{auditT("stripeccount")}</h3>
           </div>
           <p className="text-sm text-gray">
-            Manage this restaurant's connected account and send manual Stripe
-            transfers.
-          </p>
+            {auditT("managehisestaurantonnectedccountndendanualtriperansfers")}</p>
         </div>
         <span
           className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold ${
@@ -124,7 +126,7 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
               : "bg-amber-100 text-amber-700"
           }`}
         >
-          {stripe?.payoutsEnabled ? "Payouts enabled" : "Payouts disabled"}
+          {statusT(stripe?.payoutsEnabled ? "payoutsEnabled" : "payoutsDisabled")}
         </span>
       </div>
 
@@ -134,8 +136,7 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
 
       {!accountQuery.isLoading && accountQuery.isError ? (
         <p className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
-          Unable to load Stripe account.
-        </p>
+          {auditT("unableooadtripeccount")}</p>
       ) : null}
 
       {!accountQuery.isLoading && !accountQuery.isError ? (
@@ -182,7 +183,7 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
               id="stripe-note"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Stripe account note"
+              placeholder={auditT("stripeccountote")}
             />
           </Field>
 
@@ -197,19 +198,14 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
             ) : (
               <Save className="mr-2 size-4" />
             )}
-            Save Stripe Settings
-          </Button>
+            {auditT("savetripeettings")}</Button>
 
           <div className="space-y-4 rounded-[12px] border border-gray-100 bg-gray-50 p-4">
             <div>
               <h4 className="text-sm font-semibold text-dark">
-                Create transfer
-              </h4>
+                {auditT("createransfer")}</h4>
               <p className="text-xs text-gray">
-                Requires a connected account ID and payouts enabled. The
-                restaurant wallet is debited only after Stripe confirms the
-                transfer.
-              </p>
+                {auditT("requiresonnectedccountdndayoutsnabledheestaurantalletse")}</p>
             </div>
             <div className="grid gap-4 md:grid-cols-[1fr_120px]">
               <Field label="Amount" htmlFor="stripe-transfer-amount">
@@ -240,7 +236,7 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
                 id="stripe-transfer-description"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="Restaurant payout"
+                placeholder={auditT("restaurantayout")}
               />
             </Field>
             <Button
@@ -254,8 +250,7 @@ export function StripeAccountPanel({ restaurantId }: StripeAccountPanelProps) {
               ) : (
                 <Send className="mr-2 size-4" />
               )}
-              Send Transfer
-            </Button>
+              {auditT("sendransfer")}</Button>
           </div>
         </>
       ) : null}

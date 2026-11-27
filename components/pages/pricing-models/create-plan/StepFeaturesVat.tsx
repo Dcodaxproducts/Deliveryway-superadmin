@@ -9,7 +9,6 @@ type PayoutCycle = "DAILY" | "WEEKLY" | "MONTHLY" | "MANUAL";
 
 type FeatureItem = {
   key: string;
-  label: string;
 };
 
 type FeaturesVatForm = {
@@ -35,27 +34,18 @@ const labelClass =
   "text-xs font-semibold uppercase tracking-[0.06em] text-[#684848]";
 
 const fallbackFeatures: FeatureItem[] = [
-  { key: "orderManagement", label: "Order management" },
-  { key: "customerAnalytics", label: "Customer Analytics" },
-  { key: "posCashRegister", label: "POS/Cash register" },
-  { key: "multiBranches", label: "Multi-Branches" },
-  { key: "tableBooking", label: "Table booking" },
-  { key: "mobileApp", label: "Mobile app" },
-  { key: "prioritySupport", label: "Priority Support" },
-  { key: "selfDelivery", label: "Self Delivery" },
-  { key: "chat", label: "Chat" },
-  { key: "takeAway", label: "Take Away" },
-  { key: "adminDelivery", label: "Admin delivery" },
-];
-
-const formatFeatureLabel = (value: string) => {
-  return value
-    .replace(/([A-Z])/g, " $1")
-    .replace(/[_-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^./, (char) => char.toUpperCase());
-};
+  "orderManagement",
+  "customerAnalytics",
+  "posCashRegister",
+  "multiBranches",
+  "tableBooking",
+  "mobileApp",
+  "prioritySupport",
+  "selfDelivery",
+  "chat",
+  "takeAway",
+  "adminDelivery",
+].map((key) => ({ key }));
 
 const getCatalogArray = (data: unknown): unknown[] => {
   if (Array.isArray(data)) return data;
@@ -84,10 +74,7 @@ const normalizeFeatureCatalog = (data: unknown): FeatureItem[] => {
   const normalized = source
     .map((item): FeatureItem | null => {
       if (typeof item === "string") {
-        return {
-          key: item,
-          label: formatFeatureLabel(item),
-        };
+        return { key: item };
       }
 
       if (typeof item !== "object" || item === null) return null;
@@ -99,13 +86,7 @@ const normalizeFeatureCatalog = (data: unknown): FeatureItem[] => {
       if (!keyValue) return null;
 
       const key = String(keyValue);
-      const labelValue =
-        record.label ?? record.title ?? record.name ?? record.module ?? key;
-
-      return {
-        key,
-        label: String(labelValue),
-      };
+      return { key };
     })
     .filter((item): item is FeatureItem => Boolean(item?.key));
 
@@ -180,7 +161,9 @@ export function StepFeaturesVat({
                   }
                 `}
               >
-                {feature.label}
+                {pricingModel.has(`features.${feature.key}`)
+                  ? pricingModel(`features.${feature.key}`)
+                  : pricingModel("features.additional")}
               </button>
             );
           })}

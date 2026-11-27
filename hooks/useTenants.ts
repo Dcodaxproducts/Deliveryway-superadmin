@@ -40,7 +40,7 @@ export const useRegisterTenant = () => {
       toast.success(toasts("tenantRegistered"));
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("tenantRegisterFailed"));
+      toast.error(toasts("tenantRegisterFailed"));
     },
   });
 };
@@ -82,7 +82,7 @@ export const useUpdateTenant = () => {
     },
 
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("tenantUpdateFailed"));
+      toast.error(toasts("tenantUpdateFailed"));
     },
   });
 };
@@ -99,7 +99,7 @@ export const useDeleteTenant = () => {
       queryClient.invalidateQueries({ queryKey: BUSINESS_OWNER_STATS_QUERY_KEY });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("tenantDeleteFailed"));
+      toast.error(toasts("tenantDeleteFailed"));
     },
   });
 };
@@ -121,11 +121,11 @@ export const useApproveBusinessAdmin = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: BUSINESS_OWNER_STATS_QUERY_KEY });
-      toast.success(data?.message || toasts("businessAdminApproved"));
+      toast.success(toasts("businessAdminApproved"));
     },
     onError: (err: any) => {
       toast.error(
-        err?.response?.data?.message || toasts("businessAdminApproveFailed")
+        toasts("businessAdminApproveFailed")
       );
     },
   });
@@ -147,11 +147,11 @@ export const useResetBusinessOwnerPassword = () => {
     mutationFn: ({ tenantId, password }: { tenantId: string; password: string }) =>
       resetBusinessOwnerPassword(tenantId, password),
     onSuccess: (response) => {
-      toast.success(response?.message || toasts("businessOwnerPasswordUpdated"));
+      toast.success(toasts("businessOwnerPasswordUpdated"));
     },
     onError: (error: any) => {
       toast.error(
-        error?.response?.data?.message || toasts("businessOwnerPasswordUpdateFailed"),
+        toasts("businessOwnerPasswordUpdateFailed"),
       );
     },
   });
@@ -179,22 +179,8 @@ export const useUpdateBusinessOwnerDetails = () => {
       });
       toast.success(toasts("businessOwnerUpdated"));
     },
-    onError: (error: unknown) => {
-      const message =
-        typeof error === "object" &&
-        error !== null &&
-        "response" in error &&
-        typeof error.response === "object" &&
-        error.response !== null &&
-        "data" in error.response &&
-        typeof error.response.data === "object" &&
-        error.response.data !== null &&
-        "message" in error.response.data &&
-        typeof error.response.data.message === "string"
-          ? error.response.data.message
-          : toasts("tenantUpdateFailed");
-
-      toast.error(message);
+    onError: () => {
+      toast.error(toasts("tenantUpdateFailed"));
     },
   });
 };

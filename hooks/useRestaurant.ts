@@ -45,7 +45,7 @@ export const useCreateRestaurant = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantCreateFailed"),
+        toasts("restaurantCreateFailed"),
       );
     },
   });
@@ -101,8 +101,7 @@ export const useVerifyCustomDomain = () => {
     },
     onError: (error: ApiError) => {
       toast.error(
-        error.response?.data?.message ||
-          restaurants("domainVerificationFailed"),
+        restaurants("domainVerificationFailed"),
       );
     },
   });
@@ -123,7 +122,7 @@ export const useUpdateRestaurant = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantUpdateFailed"),
+        toasts("restaurantUpdateFailed"),
       );
     },
   });
@@ -148,7 +147,7 @@ export const useUpdateRestaurantBranding = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantUpdateFailed"),
+        toasts("restaurantUpdateFailed"),
       );
     },
   });
@@ -176,7 +175,7 @@ export const useUpdateRestaurantServiceCharge = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantUpdateFailed"),
+        toasts("restaurantUpdateFailed"),
       );
     },
   });
@@ -205,7 +204,7 @@ export const useUpdateRestaurantPaymentProcessingFee = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantUpdateFailed"),
+        toasts("restaurantUpdateFailed"),
       );
     },
   });
@@ -222,7 +221,7 @@ export const useDeleteRestaurant = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("restaurantDeleteFailed"),
+        toasts("restaurantDeleteFailed"),
       );
     },
   });
@@ -258,7 +257,7 @@ export const useDeleteBranch = () => {
       toast.success(toasts("branchDeleted"));
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || toasts("branchDeleteFailed"));
+      toast.error(toasts("branchDeleteFailed"));
     },
   });
 };
@@ -275,7 +274,7 @@ export const useMakeDefaultBranch = () => {
     },
     onError: (err: ApiError) => {
       toast.error(
-        err.response?.data?.message || toasts("defaultBranchUpdateFailed"),
+        toasts("defaultBranchUpdateFailed"),
       );
     },
   });

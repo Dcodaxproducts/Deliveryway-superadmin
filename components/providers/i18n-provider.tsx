@@ -18,6 +18,7 @@ import {
 } from "@/config/i18n";
 import enMessages from "@/messages/en.json";
 import deMessages from "@/messages/de.json";
+import { setGlobalDisplayLocale } from "@/lib/currency";
 
 type IntlMessages = Record<string, unknown>;
 
@@ -83,6 +84,10 @@ const persistLocale = (locale: AppLocale) => {
 export function I18nProvider({ children }: I18nProviderProps) {
   const [locale, setLocaleState] = useState<AppLocale>(DEFAULT_LOCALE);
   const [isLocaleReady, setIsLocaleReady] = useState(false);
+
+  useEffect(() => {
+    setGlobalDisplayLocale(locale);
+  }, [locale]);
 
   useEffect(() => {
     const persistedLocale = getPersistedLocale();

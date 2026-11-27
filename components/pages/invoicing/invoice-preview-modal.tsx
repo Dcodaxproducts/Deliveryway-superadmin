@@ -293,6 +293,7 @@ export function InvoicePreviewModal({
   onBack,
   onGenerate,
 }: InvoicePreviewModalProps) {
+  const auditT = useTranslations("localizationAudit");
   const invoicing = useTranslations("invoicing");
   const toasts = useTranslations("toasts");
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -337,7 +338,7 @@ export function InvoicePreviewModal({
       });
 
       const shareData: ShareData = {
-        title: "Invoice",
+        title: auditT("invoice"),
         text: "Invoice PDF",
         files: [file],
       };

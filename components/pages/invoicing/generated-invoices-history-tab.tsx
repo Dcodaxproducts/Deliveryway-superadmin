@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { Eye, FileText, Loader2, Mail, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -52,42 +54,42 @@ type GeneratedStatusFilter = "ALL" | GeneratedInvoiceStatus;
 
 const ALL_FILTER = "ALL";
 const KIND_OPTIONS = [
-  { value: ALL_FILTER, label: "All kinds" },
-  { value: "WEEKLY_PAYOUT", label: "Weekly payout" },
-  { value: "MONTHLY_SUBSCRIPTION", label: "Monthly subscription" },
-  { value: "SUBSCRIPTION", label: "Subscription" },
+  { value: ALL_FILTER, labelKey: "allKinds" },
+  { value: "WEEKLY_PAYOUT", labelKey: "weeklyPayout" },
+  { value: "MONTHLY_SUBSCRIPTION", labelKey: "monthlySubscription" },
+  { value: "SUBSCRIPTION", labelKey: "subscription" },
 ];
 const STATUS_OPTIONS = [
-  { value: ALL_FILTER, label: "All statuses" },
-  { value: "DRAFT", label: "Draft" },
-  { value: "GENERATED", label: "Generated" },
-  { value: "SENT", label: "Sent" },
-  { value: "PAID", label: "Paid" },
-  { value: "FAILED", label: "Failed" },
-  { value: "CANCELLED", label: "Cancelled" },
-  { value: "VOID", label: "Void" },
+  { value: ALL_FILTER, labelKey: "allStatuses" },
+  { value: "DRAFT", labelKey: "draft" },
+  { value: "GENERATED", labelKey: "generated" },
+  { value: "SENT", labelKey: "sent" },
+  { value: "PAID", labelKey: "paid" },
+  { value: "FAILED", labelKey: "failed" },
+  { value: "CANCELLED", labelKey: "cancelled" },
+  { value: "VOID", labelKey: "void" },
 ];
 
-const formatDate = (value?: string | null) => {
+const formatDate = (value: string | null | undefined, locale: string) => {
   if (!value) return "-";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
   }).format(date);
 };
 
-const formatDateTime = (value?: string | null) => {
+const formatDateTime = (value: string | null | undefined, locale: string) => {
   if (!value) return "-";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -97,13 +99,17 @@ const formatDateTime = (value?: string | null) => {
   }).format(date);
 };
 
-const prettyLabel = (value?: string | null) => {
-  if (!value) return "-";
-
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+const DTO_LABEL_KEYS: Record<string, string> = {
+  WEEKLY_PAYOUT: "weeklyPayout",
+  MONTHLY_SUBSCRIPTION: "monthlySubscription",
+  SUBSCRIPTION: "subscription",
+  DRAFT: "draft",
+  GENERATED: "generated",
+  SENT: "sent",
+  PAID: "paid",
+  FAILED: "failed",
+  CANCELLED: "cancelled",
+  VOID: "void",
 };
 
 const numericValue = (value?: string | number | null) => {
@@ -143,17 +149,20 @@ const getPeriodEnd = (invoice: GeneratedInvoice) => {
   );
 };
 
-const getLinkedId = (invoice: GeneratedInvoice) => {
+const getLinkedId = (
+  invoice: GeneratedInvoice,
+  translate: (key: string) => string,
+) => {
   if (invoice.orderId || invoice.linkedOrderId) {
     return {
-      label: "Order",
+      label: translate("order"),
       value: invoice.orderId || invoice.linkedOrderId,
     };
   }
 
   if (invoice.subscriptionId || invoice.linkedSubscriptionId) {
     return {
-      label: "Subscription",
+      label: translate("subscription"),
       value: invoice.subscriptionId || invoice.linkedSubscriptionId,
     };
   }
@@ -194,6 +203,14 @@ const getRestaurantLabel = (restaurant: RestaurantOption) => {
 };
 
 export function GeneratedInvoicesHistoryTab() {
+  const auditT = useTranslations("localizationAudit");
+  const historyT = useTranslations("generatedInvoicesHistory");
+  const locale = useLocale();
+  const dtoLabel = (value?: string | null) => {
+    if (!value) return "-";
+    const key = DTO_LABEL_KEYS[value.toUpperCase()];
+    return key ? auditT(key) : historyT("unknownValue");
+  };
   const [kind, setKind] = useState<GeneratedInvoiceFilter>(ALL_FILTER);
   const [status, setStatus] = useState<GeneratedStatusFilter>(ALL_FILTER);
   const [fromDate, setFromDate] = useState("");
@@ -234,7 +251,7 @@ export function GeneratedInvoicesHistoryTab() {
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
       previewWindow?.close();
-      toast.error("Unable to open invoice");
+      toast.error(auditT("unableopennvoice"));
     } finally {
       setViewingInvoiceId(null);
     }
@@ -282,20 +299,16 @@ export function GeneratedInvoicesHistoryTab() {
           </div>
           <div>
             <h2 className="text-base font-semibold text-dark">
-              Generated invoice history
-            </h2>
+              {auditT("generatednvoiceistory")}</h2>
             <p className="text-sm text-gray-500">
-              Search generated payout and subscription documents without adding
-              another sidebar section.
-            </p>
+              {auditT("searcheneratedayoutndubscriptionocumentsithoutddingnoth")}</p>
           </div>
         </div>
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              Kind
-            </label>
+              {auditT("kind")}</label>
             <Select
               value={kind}
               onValueChange={(value) =>
@@ -303,12 +316,12 @@ export function GeneratedInvoicesHistoryTab() {
               }
             >
               <SelectTrigger className="h-11 bg-white text-sm">
-                <SelectValue placeholder="Kind" />
+                <SelectValue placeholder={auditT("kind")} />
               </SelectTrigger>
               <SelectContent>
                 {KIND_OPTIONS.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {auditT(option.labelKey)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -317,8 +330,7 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              Status
-            </label>
+              {auditT("status")}</label>
             <Select
               value={status}
               onValueChange={(value) =>
@@ -326,12 +338,12 @@ export function GeneratedInvoicesHistoryTab() {
               }
             >
               <SelectTrigger className="h-11 bg-white text-sm">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={auditT("status")} />
               </SelectTrigger>
               <SelectContent>
                 {STATUS_OPTIONS.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {auditT(option.labelKey)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -340,8 +352,7 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              From date
-            </label>
+              {auditT("fromate")}</label>
             <Input
               type="date"
               value={fromDate}
@@ -352,8 +363,7 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              To date
-            </label>
+              {auditT("toate")}</label>
             <Input
               type="date"
               value={toDate}
@@ -364,13 +374,12 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              Restaurant
-            </label>
+              {auditT("restaurant")}</label>
             <AsyncSelect
               value={restaurant}
               onChange={setRestaurant}
               fetchOptions={fetchRestaurants}
-              placeholder="All restaurants"
+              placeholder={auditT("allestaurants")}
               searchPlaceholder="Search restaurant..."
               getOptionLabel={getRestaurantLabel}
               className="h-11 bg-white text-sm"
@@ -380,8 +389,7 @@ export function GeneratedInvoicesHistoryTab() {
 
         <div className="mt-4 flex justify-end">
           <Button type="button" variant="outline" onClick={clearFilters}>
-            Clear filters
-          </Button>
+            {auditT("clearilters")}</Button>
         </div>
       </div>
 
@@ -389,16 +397,16 @@ export function GeneratedInvoicesHistoryTab() {
         <Table>
           <TableHeader className="bg-[#F8FAFC]">
             <TableRow>
-              <TableHead>Invoice</TableHead>
-              <TableHead>Kind</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Tenant / Restaurant / Branch</TableHead>
-              <TableHead>Linked ID</TableHead>
-              <TableHead>Period</TableHead>
-              <TableHead className="text-right">Total received</TableHead>
-              <TableHead>Activity</TableHead>
-              <TableHead>Document</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>{auditT("invoice")}</TableHead>
+              <TableHead>{auditT("kind")}</TableHead>
+              <TableHead>{auditT("status")}</TableHead>
+              <TableHead>{auditT("tenantestaurantranch")}</TableHead>
+              <TableHead>{auditT("linkedd")}</TableHead>
+              <TableHead>{auditT("period")}</TableHead>
+              <TableHead className="text-right">{auditT("totaleceived")}</TableHead>
+              <TableHead>{auditT("activity")}</TableHead>
+              <TableHead>{auditT("document")}</TableHead>
+              <TableHead>{auditT("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -407,8 +415,7 @@ export function GeneratedInvoicesHistoryTab() {
                 <TableCell colSpan={10} className="h-48 text-center">
                   <div className="flex items-center justify-center gap-2 text-gray-500">
                     <Loader2 className="size-5 animate-spin" />
-                    Loading generated invoices...
-                  </div>
+                    {auditT("loadingeneratednvoices")}</div>
                 </TableCell>
               </TableRow>
             ) : invoices.length === 0 ? (
@@ -420,19 +427,16 @@ export function GeneratedInvoicesHistoryTab() {
                     </div>
                     <div>
                       <p className="font-semibold text-dark">
-                        No generated invoices found
-                      </p>
+                        {auditT("noeneratednvoicesound")}</p>
                       <p className="text-sm">
-                        Try changing the kind, status, date range, or restaurant
-                        filter.
-                      </p>
+                        {auditT("tryhangingheindtatusateangerestaurantilter")}</p>
                     </div>
                   </div>
                 </TableCell>
               </TableRow>
             ) : (
               invoices.map((invoice) => {
-                const linkedId = getLinkedId(invoice);
+                const linkedId = getLinkedId(invoice, auditT);
                 const lastSentAt =
                   invoice.lastSent?.at ||
                   invoice.lastSent?.sentAt ||
@@ -452,11 +456,12 @@ export function GeneratedInvoicesHistoryTab() {
                         {invoice.invoiceNumber || invoice.id}
                       </div>
                       <div className="text-xs text-gray-500">
-                        Generated{" "}
-                        {formatDate(invoice.generatedAt || invoice.createdAt)}
+                        {historyT("generatedAt", {
+                          date: formatDate(invoice.generatedAt || invoice.createdAt, locale),
+                        })}
                       </div>
                     </TableCell>
-                    <TableCell>{prettyLabel(invoice.kind)}</TableCell>
+                    <TableCell>{dtoLabel(invoice.kind)}</TableCell>
                     <TableCell>
                       <Badge
                         variant="outline"
@@ -465,16 +470,14 @@ export function GeneratedInvoicesHistoryTab() {
                           getStatusClassName(invoice.status),
                         )}
                       >
-                        {prettyLabel(invoice.status)}
+                        {dtoLabel(invoice.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="max-w-[260px] space-y-1 text-sm">
-                        <div>Tenant: {getSnapshotName(invoice, "tenant")}</div>
-                        <div>
-                          Restaurant: {getSnapshotName(invoice, "restaurant")}
-                        </div>
-                        <div>Branch: {getSnapshotName(invoice, "branch")}</div>
+                        <div>{historyT("tenantName", { name: getSnapshotName(invoice, "tenant") })}</div>
+                        <div>{historyT("restaurantName", { name: getSnapshotName(invoice, "restaurant") })}</div>
+                        <div>{historyT("branchName", { name: getSnapshotName(invoice, "branch") })}</div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -493,8 +496,8 @@ export function GeneratedInvoicesHistoryTab() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {formatDate(getPeriodStart(invoice))} —{" "}
-                        {formatDate(getPeriodEnd(invoice))}
+                        {formatDate(getPeriodStart(invoice), locale)} —{" "}
+                        {formatDate(getPeriodEnd(invoice), locale)}
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-semibold text-dark">
@@ -506,28 +509,30 @@ export function GeneratedInvoicesHistoryTab() {
                       </div>
                       {invoice.kind === "WEEKLY_PAYOUT" ? (
                         <div className="text-xs font-normal text-gray-500">
-                          Restaurant received
-                        </div>
+                          {auditT("restauranteceived")}</div>
                       ) : null}
                     </TableCell>
                     <TableCell>
                       <div className="space-y-1 text-sm">
                         <div>
-                          Sent{" "}
-                          {numericValue(invoice.sentCount).toLocaleString()}x ·
-                          Downloaded{" "}
-                          {numericValue(
-                            invoice.downloadCount ?? invoice.downloadsCount,
-                          ).toLocaleString()}
-                          x
+                          {historyT("activity", {
+                            sent: numericValue(invoice.sentCount),
+                            downloaded: numericValue(invoice.downloadCount ?? invoice.downloadsCount),
+                          })}
                         </div>
                         <div className="text-xs text-gray-500">
-                          Last sent: {formatDateTime(lastSentAt)}
-                          {lastSentEmail ? ` to ${lastSentEmail}` : ""}
+                          {lastSentEmail
+                            ? historyT("lastSentTo", {
+                                date: formatDateTime(lastSentAt, locale),
+                                email: lastSentEmail,
+                              })
+                            : historyT("lastSent", {
+                                date: formatDateTime(lastSentAt, locale),
+                              })}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{prettyLabel(documentType)}</TableCell>
+                    <TableCell>{documentType.toUpperCase() === "PDF" ? "PDF" : historyT("unknownValue")}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-2">
                         <Button
@@ -542,8 +547,7 @@ export function GeneratedInvoicesHistoryTab() {
                           ) : (
                             <Eye className="size-4" />
                           )}
-                          View
-                        </Button>
+                          {auditT("view")}</Button>
                         {invoice.status === "CANCELLED" ? (
                           <Button
                             type="button"
@@ -556,8 +560,7 @@ export function GeneratedInvoicesHistoryTab() {
                             recreateInvoice.variables === invoice.id ? (
                               <Loader2 className="size-4 animate-spin" />
                             ) : null}
-                            Regenerate
-                          </Button>
+                            {auditT("regenerate")}</Button>
                         ) : (
                           <>
                             <Button
@@ -573,8 +576,7 @@ export function GeneratedInvoicesHistoryTab() {
                               ) : (
                                 <Mail className="size-4" />
                               )}
-                              Resend
-                            </Button>
+                              {auditT("resend")}</Button>
                             <Button
                               type="button"
                               size="sm"
@@ -586,8 +588,7 @@ export function GeneratedInvoicesHistoryTab() {
                               cancelInvoice.variables === invoice.id ? (
                                 <Loader2 className="size-4 animate-spin" />
                               ) : null}
-                              Cancel
-                            </Button>
+                              {auditT("cancel")}</Button>
                           </>
                         )}
                       </div>
@@ -601,8 +602,7 @@ export function GeneratedInvoicesHistoryTab() {
 
         <div className="border-t border-[#EEF0F4] px-4 py-3">
           <p className="text-sm text-gray-500">
-            Showing {total.toLocaleString()} invoice(s)
-          </p>
+            {historyT("showingInvoices", { count: total })}</p>
         </div>
       </div>
     </div>

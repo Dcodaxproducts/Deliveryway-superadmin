@@ -391,6 +391,7 @@ export default function BusinessOwnerForm({
   tenantId,
   initialData,
 }: BusinessOwnerFormProps) {
+  const auditT = useTranslations("localizationAudit");
   const router = useRouter();
   const authLabel = useTranslations("auth");
   const common = useTranslations("common");
@@ -1684,30 +1685,16 @@ export default function BusinessOwnerForm({
       reset();
       setPreviews({});
       scrollToPageTop();
-      toast.success(response?.message || toasts("businessOwnerCreated"));
-    } catch (err: unknown) {
-      const message =
-        typeof err === "object" &&
-        err !== null &&
-        "response" in err &&
-        typeof err.response === "object" &&
-        err.response !== null &&
-        "data" in err.response &&
-        typeof err.response.data === "object" &&
-        err.response.data !== null &&
-        "message" in err.response.data &&
-        typeof err.response.data.message === "string"
-          ? err.response.data.message
-          : toasts("somethingWentWrong");
-
+      toast.success(toasts("businessOwnerCreated"));
+    } catch {
       scrollToPageTop();
-      toast.error(message);
+      toast.error(toasts("somethingWentWrong"));
     }
   };
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit, (formErrors) => console.log(formErrors))}
+      onSubmit={handleSubmit(onSubmit)}
       className="space-y-[48px] rounded-[14px] bg-white p-[30px]"
     >
       {creationSuccess ? (
@@ -2185,8 +2172,7 @@ export default function BusinessOwnerForm({
                     <div ref={branchMapContainerRef} className="h-[300px] w-full" />
                     <div className="flex flex-col gap-2 border-t border-gray-200 bg-white px-4 py-3 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
                       <span>
-                        Branch location will be saved as latitude/longitude in the registration payload.
-                      </span>
+                        {auditT("branchocationilleavedsatitudeongitudenheegistrationaylo")}</span>
                       <span className="shrink-0 font-medium text-gray-700">
                         {branchCoordinates
                           ? `${toCoordinateString(branchCoordinates.lat)}, ${toCoordinateString(branchCoordinates.lng)}`

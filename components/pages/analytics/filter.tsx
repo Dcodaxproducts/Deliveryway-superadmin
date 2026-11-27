@@ -729,9 +729,7 @@ export function AnalyticsFilter({
         | { data?: { message?: string } }
         | undefined;
       toast.error(
-        response?.data?.message ||
-          (error instanceof Error ? error.message : "") ||
-          toasts("reportExportFailed", {
+        toasts("reportExportFailed", {
             report: analytics(`${exportType}Report`).toLowerCase(),
           })
       );

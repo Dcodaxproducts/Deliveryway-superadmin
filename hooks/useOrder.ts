@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   cancelOrder,
   getOrders,
@@ -38,6 +39,7 @@ export const useGetOrder = (id: string) => {
 };
 
 export const useCancelOrder = (orderId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -45,13 +47,14 @@ export const useCancelOrder = (orderId?: string | null) => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-      toast.success("Order cancelled successfully");
+      toast.success(toasts("orderCancelled"));
     },
-    onError: () => toast.error("Unable to cancel order"),
+    onError: () => toast.error(toasts("orderCancelFailed")),
   });
 };
 
 export const useUncancelOrder = (orderId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -59,13 +62,14 @@ export const useUncancelOrder = (orderId?: string | null) => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-      toast.success("Order uncancelled successfully");
+      toast.success(toasts("orderUncancelled"));
     },
-    onError: () => toast.error("Unable to uncancel order"),
+    onError: () => toast.error(toasts("orderUncancelFailed")),
   });
 };
 
 export const useRefundOrderPayment = (orderId?: string | null) => {
+  const toasts = useTranslations("toasts");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -73,9 +77,9 @@ export const useRefundOrderPayment = (orderId?: string | null) => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-      toast.success("Payment refunded successfully");
+      toast.success(toasts("paymentRefunded"));
     },
-    onError: () => toast.error("Unable to refund payment"),
+    onError: () => toast.error(toasts("paymentRefundFailed")),
   });
 };
 

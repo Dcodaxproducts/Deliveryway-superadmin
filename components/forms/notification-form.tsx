@@ -57,6 +57,7 @@ const defaultEnabledState: ChannelEnabledState = {
 };
 
 export function NotificationForm() {
+  const auditT = useTranslations("localizationAudit");
   const notificationSettings = useTranslations("notificationSettings");
   const common = useTranslations("common");
   const [form, setForm] = useState<NotificationFormState>(createDefaultState);
@@ -250,7 +251,7 @@ export function NotificationForm() {
         <>
           {/* EMAIL */}
           <ChannelSection
-            title="Email"
+            title={auditT("email")}
             value={form.emailAddress}
             enabled={enabledChannels.email}
             onChange={(val: string) =>

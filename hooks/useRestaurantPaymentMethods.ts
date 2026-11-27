@@ -40,8 +40,7 @@ export const useUpdateRestaurantPaymentMethods = (
     },
     onError: (error: ApiError) => {
       toast.error(
-        error.response?.data?.message ??
-          text("restaurantPaymentMethodsSaveFailed"),
+        text("restaurantPaymentMethodsSaveFailed"),
       );
     },
   });

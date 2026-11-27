@@ -34,7 +34,7 @@ export const useCreateStaff = () => {
       toast.success(toasts("staffCreated"));
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("staffCreateFailed"));
+      toast.error(toasts("staffCreateFailed"));
     },
   });
 };
@@ -80,7 +80,7 @@ export const useUpdateStaff = () => {
     },
 
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("staffUpdateFailed"));
+      toast.error(toasts("staffUpdateFailed"));
     },
   });
 };
@@ -96,7 +96,7 @@ export const useDeleteStaff = () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("staffDeleteFailed"));
+      toast.error(toasts("staffDeleteFailed"));
     },
   });
 };
@@ -118,7 +118,7 @@ export const useUpdateStaffStatus = () => {
     },
 
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("staffStatusUpdateFailed"));
+      toast.error(toasts("staffStatusUpdateFailed"));
     },
   });
 };
@@ -140,7 +140,7 @@ export const useCreateStaffRole = () => {
       toast.success(toasts("roleCreated"));
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("roleCreateFailed"));
+      toast.error(toasts("roleCreateFailed"));
     },
   });
 };
@@ -180,7 +180,7 @@ export const useUpdateStaffRole = () => {
     },
 
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("roleUpdateFailed"));
+      toast.error(toasts("roleUpdateFailed"));
     },
   });
 };
@@ -196,7 +196,7 @@ export const useDeleteStaffRole = () => {
       queryClient.invalidateQueries({ queryKey: ["staff-roles"] });
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || toasts("roleDeleteFailed"));
+      toast.error(toasts("roleDeleteFailed"));
     },
   });
 };

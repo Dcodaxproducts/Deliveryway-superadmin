@@ -84,10 +84,10 @@ type SettingsFormValues = {
   };
 };
 
-const LANGUAGE_OPTIONS: SelectOption[] = [
-  { label: "German", value: "de" },
-  { label: "English", value: "en" },
-];
+const LANGUAGE_OPTIONS = [
+  { labelKey: "german", value: "de" },
+  { labelKey: "english", value: "en" },
+] as const;
 
 const TIMEZONE_OPTIONS: SelectOption[] = [
   { label: "Europe/Berlin", value: "Europe/Berlin" },
@@ -125,6 +125,11 @@ const getCurrencySymbol = (currency: string) => {
 export function SettingsForm() {
   const globalSettings = useTranslations("globalSettings");
   const common = useTranslations("common");
+  const auditT = useTranslations("localizationAudit");
+  const languageOptions: SelectOption[] = LANGUAGE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: auditT(option.labelKey),
+  }));
   const { data } = useGetGlobalSettings();
   const { data: user } = useUser();
   const { mutate, isPending } = useUpdateGlobalSettings();
@@ -647,7 +652,7 @@ export function SettingsForm() {
               type="select"
               placeholder={globalSettings("selectLanguage")}
               value={form.defaultLanguage}
-              options={LANGUAGE_OPTIONS}
+              options={languageOptions}
               onChange={(value) => updateField("defaultLanguage", value)}
             />
 

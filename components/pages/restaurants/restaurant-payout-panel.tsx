@@ -1,5 +1,7 @@
 "use client";
 
+
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   Banknote,
@@ -31,6 +33,8 @@ type RestaurantPayoutPanelProps = {
 export function RestaurantPayoutPanel({
   restaurantId,
 }: RestaurantPayoutPanelProps) {
+  const auditT = useTranslations("localizationAudit");
+  const statusT = useTranslations("statusLabels");
   const walletQuery = useRestaurantWallet(restaurantId);
   const payoutRequestsQuery = useRestaurantPayoutRequests(restaurantId);
   const approveRequest = useApproveRestaurantPayoutRequest(restaurantId);
@@ -72,13 +76,10 @@ export function RestaurantPayoutPanel({
           <div className="flex items-center gap-2">
             <Wallet className="size-5 text-primary" />
             <h3 className="text-lg font-semibold text-dark">
-              Restaurant wallet & payout requests
-            </h3>
+              {auditT("restaurantalletayoutequests")}</h3>
           </div>
           <p className="text-sm text-gray">
-            Available payout is the platform-held amount minus commission on
-            every successful order, restaurant-paid transaction fees, and VAT.
-          </p>
+            {auditT("availableayoutshelatformeldmountinusommissionnveryucces")}</p>
         </div>
         <Button
           type="button"
@@ -96,14 +97,12 @@ export function RestaurantPayoutPanel({
           ) : (
             <RefreshCw className="mr-2 size-4" />
           )}
-          Refresh
-        </Button>
+          {auditT("refresh")}</Button>
       </div>
 
       {walletQuery.isError ? (
         <p className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
-          Unable to load restaurant wallet.
-        </p>
+          {auditT("unableooadestaurantallet")}</p>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -177,14 +176,13 @@ export function RestaurantPayoutPanel({
       </div>
 
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-dark">Payout requests</h4>
+        <h4 className="text-sm font-semibold text-dark">{auditT("payoutequests")}</h4>
         {payoutRequestsQuery.isLoading ? (
           <div className="h-[180px] animate-pulse rounded-[10px] bg-gray-100" />
         ) : null}
         {payoutRequestsQuery.isError ? (
           <p className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
-            Unable to load payout requests.
-          </p>
+            {auditT("unableooadayoutequests")}</p>
         ) : null}
         {!payoutRequestsQuery.isLoading && !payoutRequestsQuery.isError ? (
           payoutRequestsQuery.data?.length ? (
@@ -211,19 +209,22 @@ export function RestaurantPayoutPanel({
                               request.currency || currency,
                             )}
                           </span>
-                          <StatusBadge status={status} />
+                          <StatusBadge status={status} label={statusLabel(status, statusT)} />
                         </div>
                         <p className="text-xs text-gray">
-                          {formatBankDetails(request.bankDetails)}
+                          {formatBankDetails(
+                            request.bankDetails,
+                            statusT("bankDetailsUnavailable"),
+                          )}
                         </p>
                         {request.note ? (
                           <p className="text-xs text-gray">
-                            Note: {request.note}
+                            {auditT("note")}{request.note}
                           </p>
                         ) : null}
                         {request.paymentReference ? (
                           <p className="text-xs font-medium text-dark">
-                            Reference: {request.paymentReference}
+                            {auditT("reference")}{request.paymentReference}
                           </p>
                         ) : null}
                       </div>
@@ -241,8 +242,7 @@ export function RestaurantPayoutPanel({
                               }
                             >
                               <CheckCircle2 className="mr-1.5 size-4" />
-                              Approve
-                            </Button>
+                              {auditT("approve")}</Button>
                             <Button
                               type="button"
                               size="sm"
@@ -254,8 +254,7 @@ export function RestaurantPayoutPanel({
                               }
                             >
                               <XCircle className="mr-1.5 size-4" />
-                              Reject
-                            </Button>
+                              {auditT("reject")}</Button>
                           </>
                         ) : null}
                         {canMarkPaid ? (
@@ -270,8 +269,7 @@ export function RestaurantPayoutPanel({
                             }
                           >
                             <Send className="mr-1.5 size-4" />
-                            Mark paid
-                          </Button>
+                            {auditT("markaid")}</Button>
                         ) : null}
                       </div>
                     </div>
@@ -298,7 +296,7 @@ export function RestaurantPayoutPanel({
                             onChange={(event) =>
                               setPaidNote(event.target.value)
                             }
-                            placeholder="Transferred to bank account"
+                            placeholder={auditT("transferredoankccount")}
                           />
                         </Field>
                         <Button
@@ -310,8 +308,7 @@ export function RestaurantPayoutPanel({
                           {markPaidRequest.isPending ? (
                             <Loader2 className="mr-2 size-4 animate-spin" />
                           ) : null}
-                          Confirm paid
-                        </Button>
+                          {auditT("confirmaid")}</Button>
                       </div>
                     ) : null}
                   </div>
@@ -320,8 +317,7 @@ export function RestaurantPayoutPanel({
             </div>
           ) : (
             <p className="rounded-[10px] bg-gray-50 px-3 py-3 text-sm text-gray">
-              No payout requests yet.
-            </p>
+              {auditT("noayoutequestset")}</p>
           )
         ) : null}
       </div>
@@ -351,7 +347,7 @@ function SummaryCard({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, label }: { status: string; label: string }) {
   const className =
     status === "PAID"
       ? "bg-green-100 text-green-700"
@@ -365,7 +361,7 @@ function StatusBadge({ status }: { status: string }) {
     <span
       className={`rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
     >
-      {status}
+      {label}
     </span>
   );
 }
@@ -387,6 +383,19 @@ function Field({
   );
 }
 
+function statusLabel(
+  status: string,
+  translate: (key: string) => string,
+) {
+  const keys: Record<string, string> = {
+    REQUESTED: "requested",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+    PAID: "paid",
+  };
+  return translate(keys[status] ?? "unknown");
+}
+
 function readAmount(record?: Record<string, unknown>) {
   const value =
     record?.totalBalance ??
@@ -398,7 +407,10 @@ function readAmount(record?: Record<string, unknown>) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function formatBankDetails(bankDetails: Record<string, unknown>) {
+function formatBankDetails(
+  bankDetails: Record<string, unknown>,
+  unavailableLabel: string,
+) {
   const values = [
     bankDetails.bankName,
     bankDetails.accountTitle,
@@ -408,5 +420,5 @@ function formatBankDetails(bankDetails: Record<string, unknown>) {
     .filter(Boolean)
     .map(String);
 
-  return values.length ? values.join(" · ") : "Bank details unavailable";
+  return values.length ? values.join(" · ") : unavailableLabel;
 }

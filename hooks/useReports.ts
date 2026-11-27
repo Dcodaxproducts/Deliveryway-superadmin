@@ -77,7 +77,7 @@ const getExportRowCountText = (
 };
 
 const getErrorMessage = (err: any, fallback: string) => {
-  return err?.response?.data?.message || err?.message || fallback;
+  return fallback;
 };
 
 /**
@@ -240,13 +240,13 @@ export const useSendAdminInvoiceEmail = () => {
 
     onSuccess: (response) => {
       toast.success(
-        response?.message || toasts("invoiceEmailSent")
+        toasts("invoiceEmailSent")
       );
     },
 
     onError: (err: any) => {
       toast.error(
-        err?.response?.data?.message || toasts("invoiceEmailSendFailed")
+        toasts("invoiceEmailSendFailed")
       );
     },
   });
@@ -266,7 +266,7 @@ export const useDownloadAdminReportInvoicePdf = () => {
 
     onError: (err: any) => {
       toast.error(
-        err?.response?.data?.message || toasts("invoiceDownloadFailed")
+        toasts("invoiceDownloadFailed")
       );
     },
   });
