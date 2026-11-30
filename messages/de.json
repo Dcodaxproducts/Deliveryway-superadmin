@@ -2244,7 +2244,10 @@
     "markanualaid": "Manuell als bezahlt markieren",
     "keepSaved": "Gespeicherten Wert behalten",
     "replace": "Ersetzen",
-    "enterCredential": "Zugangsdaten eingeben"
+    "enterCredential": "Zugangsdaten eingeben",
+    "paginationPage": "Seite {page} von {total}",
+    "previous": "Zurück",
+    "next": "Weiter"
   },
   "generatedInvoicesHistory": {
     "generatedAt": "Erstellt am {date}",
@@ -2255,7 +2258,10 @@
     "lastSent": "Zuletzt gesendet: {date}",
     "lastSentTo": "Zuletzt gesendet: {date} an {email}",
     "showingInvoices": "{count, plural, =0 {Keine Rechnungen} one {# Rechnung wird angezeigt} other {# Rechnungen werden angezeigt}}",
-    "unknownValue": "Unbekannt"
+    "unknownValue": "Unbekannt",
+    "pageSummary": "Seite {page} · {count} Dokumente",
+    "previous": "Zurück",
+    "next": "Weiter"
   },
   "statusLabels": {
     "requested": "Angefordert",

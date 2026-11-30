@@ -2244,7 +2244,10 @@
     "markanualaid": "Mark manual paid",
     "keepSaved": "Keep saved",
     "replace": "Replace",
-    "enterCredential": "Enter credential"
+    "enterCredential": "Enter credential",
+    "paginationPage": "Page {page} of {total}",
+    "previous": "Previous",
+    "next": "Next"
   },
   "generatedInvoicesHistory": {
     "generatedAt": "Generated {date}",
@@ -2255,7 +2258,10 @@
     "lastSent": "Last sent: {date}",
     "lastSentTo": "Last sent: {date} to {email}",
     "showingInvoices": "{count, plural, =0 {No invoices} one {Showing # invoice} other {Showing # invoices}}",
-    "unknownValue": "Unknown"
+    "unknownValue": "Unknown",
+    "pageSummary": "Page {page} · {count} documents",
+    "previous": "Previous",
+    "next": "Next"
   },
   "statusLabels": {
     "requested": "Requested",

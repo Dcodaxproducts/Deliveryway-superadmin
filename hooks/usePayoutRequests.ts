@@ -13,7 +13,8 @@ import {
 
 export const payoutRequestKeys = {
   wallet: (restaurantId?: string | null) => ["restaurant-wallet", restaurantId ?? ""] as const,
-  list: (restaurantId?: string | null) => ["restaurant-payout-requests", restaurantId ?? ""] as const,
+  list: (restaurantId?: string | null, page = 1, limit = 10) =>
+    ["restaurant-payout-requests", restaurantId ?? "", page, limit] as const,
 };
 
 type ApiError = Error & { response?: { data?: { message?: string } } };
@@ -28,11 +29,17 @@ export const useRestaurantWallet = (restaurantId?: string | null) =>
     enabled: Boolean(restaurantId),
   });
 
-export const useRestaurantPayoutRequests = (restaurantId?: string | null) =>
+export const useRestaurantPayoutRequests = (
+  restaurantId?: string | null,
+  page = 1,
+  limit = 10,
+) =>
   useQuery({
-    queryKey: payoutRequestKeys.list(restaurantId),
-    queryFn: () => getRestaurantPayoutRequests(restaurantId as string),
+    queryKey: payoutRequestKeys.list(restaurantId, page, limit),
+    queryFn: () =>
+      getRestaurantPayoutRequests(restaurantId as string, page, limit),
     enabled: Boolean(restaurantId),
+    placeholderData: (previousData) => previousData,
   });
 
 export const useApproveRestaurantPayoutRequest = (restaurantId?: string | null) => {

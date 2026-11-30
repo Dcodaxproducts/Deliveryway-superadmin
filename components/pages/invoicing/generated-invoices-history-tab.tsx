@@ -2,7 +2,7 @@
 
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, FileText, Loader2, Mail, Search } from "lucide-react";
 import { toast } from "sonner";
 
@@ -216,6 +216,14 @@ export function GeneratedInvoicesHistoryTab() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [restaurant, setRestaurant] = useState<RestaurantOption | null>(null);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([
+    undefined,
+  ]);
+  const currentCursor = cursorHistory.at(-1);
+
+  useEffect(() => {
+    setCursorHistory([undefined]);
+  }, [fromDate, kind, restaurant?.id, status, toDate]);
 
   const params = useMemo(() => {
     return {
@@ -225,8 +233,10 @@ export function GeneratedInvoicesHistoryTab() {
       fromDate: fromDate || undefined,
       toDate: toDate || undefined,
       restaurantId: restaurant?.id,
+      cursor: currentCursor,
+      limit: 25,
     };
-  }, [fromDate, kind, restaurant?.id, status, toDate]);
+  }, [currentCursor, fromDate, kind, restaurant?.id, status, toDate]);
 
   const generatedInvoicesQuery = useGetGeneratedInvoices(params);
   const cancelInvoice = useCancelGeneratedInvoice();
@@ -258,7 +268,9 @@ export function GeneratedInvoicesHistoryTab() {
   };
   const response = generatedInvoicesQuery.data;
   const invoices = response?.data ?? [];
-  const total = response?.meta?.total ?? invoices.length;
+  const hasMore = Boolean(response?.meta?.hasMore);
+  const nextCursor = response?.meta?.nextCursor ?? undefined;
+  const page = cursorHistory.length;
   const isLoading =
     generatedInvoicesQuery.isLoading || generatedInvoicesQuery.isFetching;
 
@@ -288,6 +300,7 @@ export function GeneratedInvoicesHistoryTab() {
     setFromDate("");
     setToDate("");
     setRestaurant(null);
+    setCursorHistory([undefined]);
   };
 
   return (
@@ -600,9 +613,33 @@ export function GeneratedInvoicesHistoryTab() {
           </TableBody>
         </Table>
 
-        <div className="border-t border-[#EEF0F4] px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-[#EEF0F4] px-4 py-3">
           <p className="text-sm text-gray-500">
-            {historyT("showingInvoices", { count: total })}</p>
+            {historyT("pageSummary", { page, count: invoices.length })}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={page === 1 || isLoading}
+              onClick={() =>
+                setCursorHistory((history) => history.slice(0, -1))
+              }
+            >
+              {historyT("previous")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!hasMore || !nextCursor || isLoading}
+              onClick={() =>
+                nextCursor &&
+                setCursorHistory((history) => [...history, nextCursor])
+              }
+            >
+              {historyT("next")}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

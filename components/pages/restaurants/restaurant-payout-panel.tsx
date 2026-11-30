@@ -35,8 +35,13 @@ export function RestaurantPayoutPanel({
 }: RestaurantPayoutPanelProps) {
   const auditT = useTranslations("localizationAudit");
   const statusT = useTranslations("statusLabels");
+  const [payoutPage, setPayoutPage] = useState(1);
   const walletQuery = useRestaurantWallet(restaurantId);
-  const payoutRequestsQuery = useRestaurantPayoutRequests(restaurantId);
+  const payoutRequestsQuery = useRestaurantPayoutRequests(
+    restaurantId,
+    payoutPage,
+    10,
+  );
   const approveRequest = useApproveRestaurantPayoutRequest(restaurantId);
   const rejectRequest = useRejectRestaurantPayoutRequest(restaurantId);
   const markPaidRequest = useMarkRestaurantPayoutRequestPaid(restaurantId);
@@ -185,9 +190,9 @@ export function RestaurantPayoutPanel({
             {auditT("unableooadayoutequests")}</p>
         ) : null}
         {!payoutRequestsQuery.isLoading && !payoutRequestsQuery.isError ? (
-          payoutRequestsQuery.data?.length ? (
+          payoutRequestsQuery.data?.data.length ? (
             <div className="overflow-hidden rounded-[12px] border border-gray-100">
-              {payoutRequestsQuery.data.map((request) => {
+              {payoutRequestsQuery.data.data.map((request) => {
                 const status = String(
                   request.status || "REQUESTED",
                 ).toUpperCase();
@@ -314,6 +319,37 @@ export function RestaurantPayoutPanel({
                   </div>
                 );
               })}
+              <div className="flex items-center justify-between gap-3 border-t border-gray-100 p-3">
+                <span className="text-sm text-gray">
+                  {auditT("paginationPage", {
+                    page: payoutRequestsQuery.data.meta.page,
+                    total: payoutRequestsQuery.data.meta.totalPages,
+                  })}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={payoutPage === 1 || payoutRequestsQuery.isFetching}
+                    onClick={() =>
+                      setPayoutPage((page) => Math.max(1, page - 1))
+                    }
+                  >
+                    {auditT("previous")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      payoutPage >= payoutRequestsQuery.data.meta.totalPages ||
+                      payoutRequestsQuery.isFetching
+                    }
+                    onClick={() => setPayoutPage((page) => page + 1)}
+                  >
+                    {auditT("next")}
+                  </Button>
+                </div>
+              </div>
             </div>
           ) : (
             <p className="rounded-[10px] bg-gray-50 px-3 py-3 text-sm text-gray">
