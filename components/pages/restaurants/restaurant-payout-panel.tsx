@@ -128,21 +128,21 @@ export function RestaurantPayoutPanel({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <SummaryCard
           icon={<Wallet className="size-4" />}
-          label="Available payout"
+          label={auditT("availablePayout")}
           value={
             walletQuery.isLoading
-              ? "Loading..."
+              ? auditT("loading")
               : formatMoney(walletQuery.data?.availablePayoutBalance, currency)
           }
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Total successful order amount"
+          label={auditT("totalSuccessfulOrderAmount")}
           value={formatMoney(walletQuery.data?.totalOrderAmount, currency)}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Platform-held amount"
+          label={auditT("platformHeldAmount")}
           value={formatMoney(
             walletQuery.data?.platformCollectedAmount,
             currency,
@@ -150,7 +150,7 @@ export function RestaurantPayoutPanel({
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Commission on all successful orders"
+          label={auditT("commissionOnSuccessfulOrders")}
           value={formatMoney(
             walletQuery.data?.commissionLiabilityAmount,
             currency,
@@ -158,7 +158,7 @@ export function RestaurantPayoutPanel({
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Monthly fee deducted in this payout"
+          label={auditT("monthlyFeeDeductedInPayout")}
           value={formatMoney(
             walletQuery.data?.monthlyFeeDeductedAmount,
             currency,
@@ -166,7 +166,7 @@ export function RestaurantPayoutPanel({
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Monthly fee outstanding"
+          label={auditT("monthlyFeeOutstanding")}
           value={formatMoney(
             walletQuery.data?.monthlyFeeOutstandingAmount,
             currency,
@@ -174,7 +174,7 @@ export function RestaurantPayoutPanel({
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label="Restaurant-paid transaction fees"
+          label={auditT("restaurantPaidTransactionFees")}
           value={formatMoney(
             walletQuery.data?.restaurantTransactionFeeAmount,
             currency,
@@ -182,12 +182,14 @@ export function RestaurantPayoutPanel({
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={`VAT (${walletQuery.data?.vatPercentage ?? 0}%)`}
+          label={auditT("vatPercentage", {
+            percentage: walletQuery.data?.vatPercentage ?? 0,
+          })}
           value={formatMoney(walletQuery.data?.vatAmount, currency)}
         />
         <SummaryCard
           icon={<Wallet className="size-4" />}
-          label="Customer wallet exposure"
+          label={auditT("customerWalletExposure")}
           value={formatMoney(
             readAmount(walletQuery.data?.customerWalletExposure),
             currency,
@@ -297,7 +299,7 @@ export function RestaurantPayoutPanel({
                     {isPaidFormOpen ? (
                       <div className="grid gap-3 rounded-[10px] bg-gray-50 p-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
                         <Field
-                          label="Payment reference"
+                          label={auditT("paymentReferenceLabel")}
                           htmlFor={`reference-${request.id}`}
                         >
                           <Input
@@ -306,10 +308,13 @@ export function RestaurantPayoutPanel({
                             onChange={(event) =>
                               setPaymentReference(event.target.value)
                             }
-                            placeholder="BANK-TXN-123"
+                            placeholder={auditT("paymentReferencePlaceholder")}
                           />
                         </Field>
-                        <Field label="Note" htmlFor={`note-${request.id}`}>
+                        <Field
+                          label={auditT("noteLabel")}
+                          htmlFor={`note-${request.id}`}
+                        >
                           <Input
                             id={`note-${request.id}`}
                             value={paidNote}

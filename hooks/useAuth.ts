@@ -6,15 +6,6 @@ import { login } from "@/services/auth";
 import { useQuery } from "@tanstack/react-query";
 import { getUser } from "@/services/auth";
 
-interface ApiError {
-  response?: {
-    data?: {
-      message?: string;
-    };
-  };
-  message?: string;
-}
-
 const clearAuthTokens = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("accessToken");
@@ -52,10 +43,9 @@ export const useLogin = () => {
       router.push("/")
     },
 
-    onError: (err: ApiError) => {
+    onError: () => {
       clearAuthTokens();
-      const message = err.response?.data?.message || err.message || toasts("somethingWentWrong");
-      toast.error(message);
+      toast.error(toasts("somethingWentWrong"));
     },
   });
 };
