@@ -15,7 +15,7 @@ import {
   type ConfigurePayoutProviderPayload,
   type ConfigureGlobalPayoutProviderPayload,
 } from "@/services/payoutProviders";
-import { payoutRequestKeys } from "@/hooks/usePayoutRequests";
+import { payoutRequestKeys } from "@/lib/payout-request-cache";
 
 const keys = {
   global: ["global-payout-providers"] as const,
