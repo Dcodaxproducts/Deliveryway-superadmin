@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -220,10 +221,7 @@ export function GeneratedInvoicesHistoryTab() {
     undefined,
   ]);
   const currentCursor = cursorHistory.at(-1);
-
-  useEffect(() => {
-    setCursorHistory([undefined]);
-  }, [fromDate, kind, restaurant?.id, status, toDate]);
+  const resetPagination = () => setCursorHistory([undefined]);
 
   const params = useMemo(() => {
     return {
@@ -273,6 +271,16 @@ export function GeneratedInvoicesHistoryTab() {
   const page = cursorHistory.length;
   const isLoading =
     generatedInvoicesQuery.isLoading || generatedInvoicesQuery.isFetching;
+  useEffect(() => {
+    if (
+      page > 1 &&
+      !isLoading &&
+      !generatedInvoicesQuery.isError &&
+      invoices.length === 0
+    ) {
+      setCursorHistory((history) => history.slice(0, -1));
+    }
+  }, [generatedInvoicesQuery.isError, invoices.length, isLoading, page]);
 
   const fetchRestaurants = useCallback(
     async ({
@@ -324,9 +332,10 @@ export function GeneratedInvoicesHistoryTab() {
               {auditT("kind")}</label>
             <Select
               value={kind}
-              onValueChange={(value) =>
-                setKind(value as GeneratedInvoiceFilter)
-              }
+              onValueChange={(value) => {
+                resetPagination();
+                setKind(value as GeneratedInvoiceFilter);
+              }}
             >
               <SelectTrigger className="h-11 bg-white text-sm">
                 <SelectValue placeholder={auditT("kind")} />
@@ -346,9 +355,10 @@ export function GeneratedInvoicesHistoryTab() {
               {auditT("status")}</label>
             <Select
               value={status}
-              onValueChange={(value) =>
-                setStatus(value as GeneratedStatusFilter)
-              }
+              onValueChange={(value) => {
+                resetPagination();
+                setStatus(value as GeneratedStatusFilter);
+              }}
             >
               <SelectTrigger className="h-11 bg-white text-sm">
                 <SelectValue placeholder={auditT("status")} />
@@ -364,23 +374,39 @@ export function GeneratedInvoicesHistoryTab() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-dark">
-              {auditT("fromate")}</label>
+            <label
+              htmlFor="generated-invoices-from-date"
+              className="mb-1.5 block text-sm font-medium text-dark"
+            >
+              {auditT("fromate")}
+            </label>
             <Input
+              id="generated-invoices-from-date"
               type="date"
               value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
+              onChange={(event) => {
+                resetPagination();
+                setFromDate(event.target.value);
+              }}
               className="h-11 bg-white text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-dark">
-              {auditT("toate")}</label>
+            <label
+              htmlFor="generated-invoices-to-date"
+              className="mb-1.5 block text-sm font-medium text-dark"
+            >
+              {auditT("toate")}
+            </label>
             <Input
+              id="generated-invoices-to-date"
               type="date"
               value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
+              onChange={(event) => {
+                resetPagination();
+                setToDate(event.target.value);
+              }}
               className="h-11 bg-white text-sm"
             />
           </div>
@@ -390,7 +416,10 @@ export function GeneratedInvoicesHistoryTab() {
               {auditT("restaurant")}</label>
             <AsyncSelect
               value={restaurant}
-              onChange={setRestaurant}
+              onChange={(value) => {
+                resetPagination();
+                setRestaurant(value);
+              }}
               fetchOptions={fetchRestaurants}
               placeholder={auditT("allestaurants")}
               searchPlaceholder="Search restaurant..."
@@ -429,6 +458,26 @@ export function GeneratedInvoicesHistoryTab() {
                   <div className="flex items-center justify-center gap-2 text-gray-500">
                     <Loader2 className="size-5 animate-spin" />
                     {auditT("loadingeneratednvoices")}</div>
+                </TableCell>
+              </TableRow>
+            ) : generatedInvoicesQuery.isError ? (
+              <TableRow>
+                <TableCell colSpan={10} className="h-56 text-center">
+                  <div
+                    role="alert"
+                    className="mx-auto flex max-w-sm flex-col items-center gap-3 text-gray-600"
+                  >
+                    <p className="font-semibold text-dark">
+                      {historyT("loadFailed")}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void generatedInvoicesQuery.refetch()}
+                    >
+                      {historyT("retry")}
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : invoices.length === 0 ? (
@@ -613,34 +662,22 @@ export function GeneratedInvoicesHistoryTab() {
           </TableBody>
         </Table>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#EEF0F4] px-4 py-3">
-          <p className="text-sm text-gray-500">
-            {historyT("pageSummary", { page, count: invoices.length })}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={page === 1 || isLoading}
-              onClick={() =>
-                setCursorHistory((history) => history.slice(0, -1))
-              }
-            >
-              {historyT("previous")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!hasMore || !nextCursor || isLoading}
-              onClick={() =>
-                nextCursor &&
-                setCursorHistory((history) => [...history, nextCursor])
-              }
-            >
-              {historyT("next")}
-            </Button>
-          </div>
-        </div>
+        <DataPagination
+          summary={historyT("pageSummary", { page, count: invoices.length })}
+          previousLabel={historyT("previous")}
+          nextLabel={historyT("next")}
+          page={page}
+          hasNextPage={hasMore && Boolean(nextCursor)}
+          isLoading={isLoading}
+          isError={generatedInvoicesQuery.isError}
+          onPrevious={() =>
+            setCursorHistory((history) => history.slice(0, -1))
+          }
+          onNext={() =>
+            nextCursor &&
+            setCursorHistory((history) => [...history, nextCursor])
+          }
+        />
       </div>
     </div>
   );

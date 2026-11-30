@@ -15,6 +15,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DataPagination } from "@/components/ui/data-pagination";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -203,8 +204,19 @@ export function RestaurantPayoutPanel({
           <div className="h-[180px] animate-pulse rounded-[10px] bg-gray-100" />
         ) : null}
         {payoutRequestsQuery.isError ? (
-          <p className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
-            {auditT("unableooadayoutequests")}</p>
+          <div
+            role="alert"
+            className="flex flex-col gap-3 rounded-[10px] bg-red-50 px-3 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p>{auditT("unableooadayoutequests")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void payoutRequestsQuery.refetch()}
+            >
+              {auditT("tryAgain")}
+            </Button>
+          </div>
         ) : null}
         {!payoutRequestsQuery.isLoading && !payoutRequestsQuery.isError ? (
           payoutRequestsQuery.data?.data.length ? (
@@ -339,43 +351,37 @@ export function RestaurantPayoutPanel({
                   </div>
                 );
               })}
-              <div className="flex items-center justify-between gap-3 border-t border-gray-100 p-3">
-                <span className="text-sm text-gray">
-                  {auditT("paginationPage", {
-                    page: payoutRequestsQuery.data.meta.page,
-                    total: payoutRequestsQuery.data.meta.totalPages,
-                  })}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={payoutPage === 1 || payoutRequestsQuery.isFetching}
-                    onClick={() =>
-                      setPayoutPage((page) => Math.max(1, page - 1))
-                    }
-                  >
-                    {auditT("previous")}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={
-                      payoutPage >= payoutRequestsQuery.data.meta.totalPages ||
-                      payoutRequestsQuery.isFetching
-                    }
-                    onClick={() => setPayoutPage((page) => page + 1)}
-                  >
-                    {auditT("next")}
-                  </Button>
-                </div>
-              </div>
             </div>
           ) : (
             <p className="rounded-[10px] bg-gray-50 px-3 py-3 text-sm text-gray">
               {auditT("noayoutequestset")}</p>
           )
         ) : null}
+        <div className="overflow-hidden rounded-[12px] border border-gray-100 bg-white shadow-sm">
+          <DataPagination
+            summary={auditT("paginationPage", {
+              page: payoutPage,
+              total: Math.max(
+                1,
+                payoutRequestsQuery.data?.meta.totalPages ?? 1,
+              ),
+            })}
+            previousLabel={auditT("previous")}
+            nextLabel={auditT("next")}
+            page={payoutPage}
+            hasNextPage={
+              payoutPage < (payoutRequestsQuery.data?.meta.totalPages ?? 1)
+            }
+            isLoading={
+              payoutRequestsQuery.isLoading || payoutRequestsQuery.isFetching
+            }
+            isError={payoutRequestsQuery.isError}
+            onPrevious={() =>
+              setPayoutPage((page) => Math.max(1, page - 1))
+            }
+            onNext={() => setPayoutPage((page) => page + 1)}
+          />
+        </div>
       </div>
     </Card>
   );
