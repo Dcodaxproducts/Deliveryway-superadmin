@@ -13,8 +13,10 @@ import {
 
 export const payoutRequestKeys = {
   wallet: (restaurantId?: string | null) => ["restaurant-wallet", restaurantId ?? ""] as const,
+  listPrefix: (restaurantId?: string | null) =>
+    ["restaurant-payout-requests", restaurantId ?? ""] as const,
   list: (restaurantId?: string | null, page = 1, limit = 10) =>
-    ["restaurant-payout-requests", restaurantId ?? "", page, limit] as const,
+    [...payoutRequestKeys.listPrefix(restaurantId), page, limit] as const,
 };
 
 type ApiError = Error & { response?: { data?: { message?: string } } };
@@ -49,7 +51,9 @@ export const useApproveRestaurantPayoutRequest = (restaurantId?: string | null) 
   return useMutation({
     mutationFn: (id: string) => approveRestaurantPayoutRequest(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
+      queryClient.invalidateQueries({
+        queryKey: payoutRequestKeys.listPrefix(restaurantId),
+      });
       toast.success(toasts("payoutRequestApproved"));
     },
     onError: (error: ApiError) => {
@@ -65,7 +69,9 @@ export const useRejectRestaurantPayoutRequest = (restaurantId?: string | null) =
   return useMutation({
     mutationFn: (id: string) => rejectRestaurantPayoutRequest(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
+      queryClient.invalidateQueries({
+        queryKey: payoutRequestKeys.listPrefix(restaurantId),
+      });
       toast.success(toasts("payoutRequestRejected"));
     },
     onError: (error: ApiError) => {
@@ -83,7 +89,9 @@ export const useMarkRestaurantPayoutRequestPaid = (restaurantId?: string | null)
       markRestaurantPayoutRequestPaid(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: payoutRequestKeys.wallet(restaurantId) });
-      queryClient.invalidateQueries({ queryKey: payoutRequestKeys.list(restaurantId) });
+      queryClient.invalidateQueries({
+        queryKey: payoutRequestKeys.listPrefix(restaurantId),
+      });
       toast.success(toasts("payoutRequestPaid"));
     },
     onError: (error: ApiError) => {

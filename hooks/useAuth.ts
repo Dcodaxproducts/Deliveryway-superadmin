@@ -28,7 +28,6 @@ const clearAuthTokens = () => {
 export const useLogin = () => {
   const router = useRouter();
   const toasts = useTranslations("toasts");
-  const auth = useTranslations("auth");
 
   return useMutation({
     mutationFn: login,
@@ -55,9 +54,7 @@ export const useLogin = () => {
 
     onError: (err: ApiError) => {
       clearAuthTokens();
-      const message = err.message === "SUPER_ADMIN_REQUIRED"
-        ? auth("accessDenied")
-        : toasts("somethingWentWrong");
+      const message = err.response?.data?.message || err.message || toasts("somethingWentWrong");
       toast.error(message);
     },
   });

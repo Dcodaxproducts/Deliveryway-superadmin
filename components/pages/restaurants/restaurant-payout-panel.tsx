@@ -2,7 +2,7 @@
 
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Banknote,
   CheckCircle2,
@@ -42,6 +42,21 @@ export function RestaurantPayoutPanel({
     payoutPage,
     10,
   );
+  useEffect(() => {
+    if (
+      payoutPage > 1 &&
+      !payoutRequestsQuery.isFetching &&
+      !payoutRequestsQuery.isError &&
+      payoutRequestsQuery.data?.data.length === 0
+    ) {
+      setPayoutPage((page) => Math.max(1, page - 1));
+    }
+  }, [
+    payoutPage,
+    payoutRequestsQuery.data?.data.length,
+    payoutRequestsQuery.isError,
+    payoutRequestsQuery.isFetching,
+  ]);
   const approveRequest = useApproveRestaurantPayoutRequest(restaurantId);
   const rejectRequest = useRejectRestaurantPayoutRequest(restaurantId);
   const markPaidRequest = useMarkRestaurantPayoutRequestPaid(restaurantId);
