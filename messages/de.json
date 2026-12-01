@@ -68,7 +68,7 @@
     "changePassword": "Passwort ändern",
     "logout": "Abmelden",
     "cuisines": "Küchen",
-    "generatedHistory": "Generierte Historie",
+    "generatedHistory": "Rechnungsverlauf",
     "weeklyPayout": "Wöchentliche Auszahlung",
     "monthlySubscription": "Abonnements"
   },
@@ -1425,7 +1425,14 @@
     "weeklyPayoutTitle": "Wöchentliche Auszahlungsrechnungen",
     "weeklyPayoutDescription": "Erstelle und teile wöchentliche Restaurant-Auszahlungsrechnungen.",
     "monthlySubscriptionTitle": "Abonnements",
-    "monthlySubscriptionDescription": "Verwalte Abonnementrechnungen und Zahlungsstatus."
+    "monthlySubscriptionDescription": "Verwalte Abonnementrechnungen und Zahlungsstatus.",
+    "invoiceLocale": "Rechnungssprache",
+    "confirmManualGeneration": "Ich habe Restaurant, Zeitraum, Sprache und Vorschau geprüft und möchte die endgültige Rechnung erstellen.",
+    "generateRestaurantInvoice": "Restaurantrechnung erstellen",
+    "manualGenerationPendingBackend": "Die endgültige Erstellung ist erst verfügbar, wenn die API einen idempotenten Endpunkt zur manuellen Erstellung bereitstellt. Vorschau, Download und E-Mail bleiben verfügbar.",
+    "viewInvoiceHistory": "Rechnungsverlauf anzeigen",
+    "localeGerman": "Deutsch",
+    "localeEnglish": "Englisch"
   },
   "analytics": {
     "title": "Berichte & Analysen",

@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Download, Loader2, Mail, ReceiptText } from "lucide-react";
+import {
+  Download,
+  Loader2,
+  Mail,
+  ReceiptText,
+  ShieldCheck,
+} from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import AsyncSelect from "@/components/ui/AsyncSelect";
@@ -107,9 +114,7 @@ const getErrorMessage = (error: unknown) => {
     message?: string;
   };
 
-  return (
-    null
-  );
+  return null;
 };
 
 export function WeeklyPayoutInvoicePanel() {
@@ -122,6 +127,9 @@ export function WeeklyPayoutInvoicePanel() {
   const [fromDate, setFromDate] = useState(range.fromDate);
   const [toDate, setToDate] = useState(range.toDate);
   const [email, setEmail] = useState("");
+  const [invoiceLocale, setInvoiceLocale] = useState<"en" | "de">("de");
+  const [generationConfirmed, setGenerationConfirmed] = useState(false);
+  const manualGenerationAvailable = false;
 
   const fetchInvoice = useFetchWeeklyPayoutInvoice();
   const downloadInvoice = useDownloadWeeklyPayoutInvoicePdf();
@@ -263,7 +271,27 @@ export function WeeklyPayoutInvoicePanel() {
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div>
+            <label
+              htmlFor="restaurant-invoice-locale"
+              className="mb-1.5 block text-xs font-semibold text-gray-700"
+            >
+              {invoicing("invoiceLocale")}
+            </label>
+            <select
+              id="restaurant-invoice-locale"
+              value={invoiceLocale}
+              onChange={(event) =>
+                setInvoiceLocale(event.target.value as "en" | "de")
+              }
+              className="h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="de">{invoicing("localeGerman")}</option>
+              <option value="en">{invoicing("localeEnglish")}</option>
+            </select>
+          </div>
+
+          <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-700">
               {invoicing("emailOverride")}
             </label>
@@ -302,6 +330,39 @@ export function WeeklyPayoutInvoicePanel() {
               )}
               {invoicing("previewPayoutInvoice")}
             </Button>
+            {invoice ? (
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                <label className="flex cursor-pointer items-start gap-2 text-xs leading-5 text-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={generationConfirmed}
+                    onChange={(event) =>
+                      setGenerationConfirmed(event.target.checked)
+                    }
+                    className="mt-1"
+                  />
+                  <span>{invoicing("confirmManualGeneration")}</span>
+                </label>
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={!generationConfirmed || !manualGenerationAvailable}
+                  aria-describedby="manual-generation-status"
+                  className="mt-3 h-11 w-full rounded-xl"
+                >
+                  <ShieldCheck size={17} />
+                  {invoicing("generateRestaurantInvoice")}
+                </Button>
+                <p
+                  id="manual-generation-status"
+                  role="status"
+                  aria-live="polite"
+                  className="mt-2 text-xs leading-5 text-amber-700"
+                >
+                  {invoicing("manualGenerationPendingBackend")}
+                </p>
+              </div>
+            ) : null}
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               <Button
                 type="button"
@@ -333,6 +394,13 @@ export function WeeklyPayoutInvoicePanel() {
               </Button>
             </div>
           </div>
+
+          <Link
+            href="/invoicing/generated-history"
+            className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {invoicing("viewInvoiceHistory")}
+          </Link>
 
           {fetchInvoice.error ? (
             <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-primary">
