@@ -19,7 +19,7 @@ export const statsData: StatItem[] = [
   {
     _id: "total-revenue",
     titleKey: "dashboard.totalRevenue",
-    value: "$284,392",
+    value: "284.392,00 €",
     footerType: "trend",
     trendData: { direction: "up", percentage: "12.5%", labelKey: "dashboard.vsLastPeriod" },
   },

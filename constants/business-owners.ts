@@ -9,9 +9,9 @@ export const statsData = [
 export const employeesData = [
     {
         sl: 1,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -23,9 +23,9 @@ export const employeesData = [
     // Add 6 more similar objects to make a total of 7
     {
         sl: 2,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -36,9 +36,9 @@ export const employeesData = [
     },
     {
         sl: 3,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -49,9 +49,9 @@ export const employeesData = [
     },
     {
         sl: 4,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -62,9 +62,9 @@ export const employeesData = [
     },
     {
         sl: 5,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -75,9 +75,9 @@ export const employeesData = [
     },
     {
         sl: 6,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,
@@ -88,9 +88,9 @@ export const employeesData = [
     },
     {
         sl: 7,
-        employeeName: "Emilia Johanson",
-        phone: "+921212121212",
-        email: "example@gmail.com",
+        employeeName: "Anna Müller",
+        phone: "+49 30 12345678",
+        email: "anna.mueller@muster-gastronomie.de",
         role: "Manager",
         branch: {
             currentlyAssign: 43,

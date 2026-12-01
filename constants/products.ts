@@ -25,9 +25,9 @@ export const stats: StatItem[] = [
 ];
 
 export const productData = [
-  { name: "Sushi", no: "#100001", restaurant: "Dragon Wok", statusKey: "common.active", price: "$4.99", blocked: true },
-  { name: "Burger", no: "#100001", restaurant: "Dragon Wok", statusKey: "common.active", price: "$15.85", blocked: true },
-  { name: "Pizza", no: "#100001", restaurant: "Dragon Wok", statusKey: "common.active", price: "$4.99", blocked: true },
-  { name: "Sandwich", no: "#100001", restaurant: "Dragon Wok", statusKey: "common.active", price: "$15.85", blocked: true },
-  { name: "Noodles", no: "#100001", restaurant: "Dragon Wok", statusKey: "common.inactive", price: "$15.85", blocked: true },
+  { name: "Sushi", no: "#100001", restaurant: "Musterküche Berlin", statusKey: "common.active", price: "4,99 €", blocked: true },
+  { name: "Burger", no: "#100001", restaurant: "Musterküche Berlin", statusKey: "common.active", price: "15,85 €", blocked: true },
+  { name: "Pizza", no: "#100001", restaurant: "Musterküche Berlin", statusKey: "common.active", price: "4,99 €", blocked: true },
+  { name: "Sandwich", no: "#100001", restaurant: "Musterküche Berlin", statusKey: "common.active", price: "15,85 €", blocked: true },
+  { name: "Noodles", no: "#100001", restaurant: "Musterküche Berlin", statusKey: "common.inactive", price: "15,85 €", blocked: true },
 ];

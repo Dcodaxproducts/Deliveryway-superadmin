@@ -6,9 +6,10 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
-    "test": "node --test lib/*.test.ts && npm run test:components",
+    "test": "node --test lib/*.test.ts && npm run test:components && npm run test:placeholder-examples",
     "test:components": "vitest run components",
-    "test:localization": "node scripts/check-localization.mjs",
+    "test:localization": "node scripts/check-localization.mjs && npm run test:placeholder-examples",
+    "test:placeholder-examples": "node scripts/check-german-placeholders.mjs",
     "start": "next start"
   },
   "dependencies": {

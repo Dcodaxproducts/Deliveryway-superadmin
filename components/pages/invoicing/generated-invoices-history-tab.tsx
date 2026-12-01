@@ -206,6 +206,7 @@ const getRestaurantLabel = (restaurant: RestaurantOption) => {
 export function GeneratedInvoicesHistoryTab() {
   const auditT = useTranslations("localizationAudit");
   const historyT = useTranslations("generatedInvoicesHistory");
+  const invoicing = useTranslations("invoicing");
   const locale = useLocale();
   const dtoLabel = (value?: string | null) => {
     if (!value) return "-";
@@ -422,7 +423,7 @@ export function GeneratedInvoicesHistoryTab() {
               }}
               fetchOptions={fetchRestaurants}
               placeholder={auditT("allestaurants")}
-              searchPlaceholder="Search restaurant..."
+              searchPlaceholder={invoicing("searchRestaurant")}
               getOptionLabel={getRestaurantLabel}
               className="h-11 bg-white text-sm"
             />

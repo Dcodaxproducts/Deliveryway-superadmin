@@ -1,7 +1,7 @@
 export const customerData = [
-  { name: "Laura White", email: "example@gmail.com", phone: "+921212121212", date: "12/13/2025 07:01 PM", statusKey: "common.active", restaurant: "America", blocked: false },
-  { name: "Laura White", email: "example@gmail.com", phone: "+921212121212", date: "$4250.00", statusKey: "common.active", restaurant: "America", blocked: false },
-  { name: "Laura White", email: "example@gmail.com", phone: "+921212121212", date: "$4250.00", statusKey: "common.active", restaurant: "America", blocked: false },
-  { name: "Laura White", email: "example@gmail.com", phone: "+921212121212", date: "$4250.00", statusKey: "common.active", restaurant: "America", blocked: false },
-  { name: "Laura White", email: "example@gmail.com", phone: "+921212121212", date: "$4250.00", statusKey: "common.inactive", restaurant: "America", blocked: true },
+  { name: "Lena Hoffmann", email: "lena.hoffmann@beispiel.de", phone: "+49 40 12345678", date: "13.12.2025, 19:01", statusKey: "common.active", restaurant: "Musterküche Berlin", blocked: false },
+  { name: "Lena Hoffmann", email: "lena.hoffmann@beispiel.de", phone: "+49 40 12345678", date: "4.250,00 €", statusKey: "common.active", restaurant: "Musterküche Berlin", blocked: false },
+  { name: "Lena Hoffmann", email: "lena.hoffmann@beispiel.de", phone: "+49 40 12345678", date: "4.250,00 €", statusKey: "common.active", restaurant: "Musterküche Berlin", blocked: false },
+  { name: "Lena Hoffmann", email: "lena.hoffmann@beispiel.de", phone: "+49 40 12345678", date: "4.250,00 €", statusKey: "common.active", restaurant: "Musterküche Berlin", blocked: false },
+  { name: "Lena Hoffmann", email: "lena.hoffmann@beispiel.de", phone: "+49 40 12345678", date: "4.250,00 €", statusKey: "common.inactive", restaurant: "Musterküche Berlin", blocked: true },
 ];

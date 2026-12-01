@@ -34,12 +34,12 @@
       "reason": "Place-name example"
     },
     {
-      "text": "Best meals in town",
-      "reason": "Example user-authored marketing copy"
+      "text": "Anna",
+      "reason": "German given-name example"
     },
     {
-      "text": "Best pizza in town",
-      "reason": "Example user-authored marketing copy"
+      "text": "Müller",
+      "reason": "German family-name example"
     },
     {
       "text": "CSV",
@@ -58,8 +58,8 @@
       "reason": "Registered product name"
     },
     {
-      "text": "Doe",
-      "reason": "Example family name"
+      "text": "anna.mueller@muster-gastronomie.de",
+      "reason": "German-domain email example"
     },
     {
       "text": "EUR",
@@ -102,8 +102,8 @@
       "reason": "Font family name"
     },
     {
-      "text": "John",
-      "reason": "Example given name"
+      "text": "Mitte",
+      "reason": "Berlin district example"
     },
     {
       "text": "KM",
@@ -150,20 +150,20 @@
       "reason": "Provider product name"
     },
     {
-      "text": "Pizza Hut",
-      "reason": "Example restaurant proper name"
+      "text": "Musterküche Berlin",
+      "reason": "German restaurant-name example"
     },
     {
       "text": "Poppins",
       "reason": "Font family name"
     },
     {
-      "text": "Riverside Hospitality",
-      "reason": "Example company proper name"
+      "text": "Muster Gastronomie GmbH",
+      "reason": "German company-name example"
     },
     {
-      "text": "Riverside Kitchen",
-      "reason": "Example restaurant proper name"
+      "text": "bestellen.musterrestaurant.de",
+      "reason": "German-domain storefront example"
     },
     {
       "text": "Roboto",
@@ -210,40 +210,40 @@
       "reason": "URL scheme example"
     },
     {
-      "text": "https://business.example",
-      "reason": "Example URL"
+      "text": "https://muster-gastronomie.de",
+      "reason": "German-domain business URL example"
     },
     {
       "text": "https://dashboard.stripe.com/...",
       "reason": "Provider URL example"
     },
     {
-      "text": "https://facebook.com/restaurant",
-      "reason": "Example social URL"
+      "text": "https://facebook.com/musterrestaurant",
+      "reason": "German restaurant social URL example"
     },
     {
-      "text": "https://facebook.com/riversidehospitality",
-      "reason": "Example social URL"
+      "text": "https://facebook.com/mustergastronomie",
+      "reason": "German business social URL example"
     },
     {
-      "text": "https://instagram.com/restaurant",
-      "reason": "Example social URL"
+      "text": "https://instagram.com/musterrestaurant",
+      "reason": "German restaurant social URL example"
     },
     {
-      "text": "https://instagram.com/riversidehospitality",
-      "reason": "Example social URL"
+      "text": "https://instagram.com/mustergastronomie",
+      "reason": "German business social URL example"
     },
     {
-      "text": "https://linkedin.com/company/riversidehospitality",
-      "reason": "Example social URL"
+      "text": "https://linkedin.com/company/muster-gastronomie",
+      "reason": "German business social URL example"
     },
     {
-      "text": "https://tiktok.com/@restaurant",
-      "reason": "Example social URL"
+      "text": "https://tiktok.com/@musterrestaurant",
+      "reason": "German restaurant social URL example"
     },
     {
-      "text": "https://youtube.com/@restaurant",
-      "reason": "Example social URL"
+      "text": "https://youtube.com/@musterrestaurant",
+      "reason": "German restaurant social URL example"
     },
     {
       "text": "kitchen-display",
@@ -254,12 +254,12 @@
       "reason": "Latency unit symbol"
     },
     {
-      "text": "orders.restaurant.example",
-      "reason": "Example domain"
+      "text": "service@musterrestaurant.de",
+      "reason": "German-domain support email example"
     },
     {
-      "text": "owner@brand.com",
-      "reason": "Example email address"
+      "text": "www.musterrestaurant.de",
+      "reason": "German restaurant domain example"
     },
     {
       "text": "p-2 rounded-lg text-primary",
@@ -278,16 +278,8 @@
       "reason": "Permission-code example"
     },
     {
-      "text": "support@restaurant.example",
-      "reason": "Example email address"
-    },
-    {
       "text": "text-sm text-dark",
       "reason": "CSS class string detected through a typed property named label"
-    },
-    {
-      "text": "www.yourdomain.com",
-      "reason": "Example domain"
     },
     {
       "text": "x",

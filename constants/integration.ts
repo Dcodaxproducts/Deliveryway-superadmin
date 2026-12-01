@@ -23,9 +23,9 @@ export const alertTypes = [
 ];
 
 export const printerConnectivityLogsData = [
-    { printerId: "PRT-001", restaurant: "Dragon Wok", location: "Los Angeles, CA", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
-    { printerId: "PRT-001", restaurant: "Bella Italia", location: "Los Angeles, CA", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
-    { printerId: "PRT-001", restaurant: "Bella Italia", location: "Los Angeles, CA", status: "Error", lastConnected: "2 hours ago", errorMessage: "Paper jam detected" },
-    { printerId: "PRT-001", restaurant: "Bella Italia", location: "Los Angeles, CA", status: "Disconnected", lastConnected: "1 day ago", errorMessage: "Network connection lost" },
-    { printerId: "PRT-001", restaurant: "Bella Italia", location: "Los Angeles, CA", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
+    { printerId: "PRT-001", restaurant: "Musterküche Berlin", location: "Berlin, Deutschland", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
+    { printerId: "PRT-001", restaurant: "Hafenbistro Hamburg", location: "Berlin, Deutschland", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
+    { printerId: "PRT-001", restaurant: "Hafenbistro Hamburg", location: "Berlin, Deutschland", status: "Error", lastConnected: "2 hours ago", errorMessage: "Paper jam detected" },
+    { printerId: "PRT-001", restaurant: "Hafenbistro Hamburg", location: "Berlin, Deutschland", status: "Disconnected", lastConnected: "1 day ago", errorMessage: "Network connection lost" },
+    { printerId: "PRT-001", restaurant: "Hafenbistro Hamburg", location: "Berlin, Deutschland", status: "Connected", lastConnected: "2 minutes ago", errorMessage: "---" },
 ];

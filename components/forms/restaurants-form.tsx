@@ -228,7 +228,7 @@ const removeCover = () => {
       <FormSection label={restaurants("setupBasicInfo")}>
         <FormGroup
           label={`${restaurants("restaurantName")} *`}
-          placeholder="Pizza Hut"
+          placeholder="Musterküche Berlin"
           error={errors.name?.message}
           {...register("name")}
         />
@@ -325,7 +325,7 @@ const removeCover = () => {
 </div>
         <FormGroup
           label={restaurants("tagline")}
-          placeholder="Best pizza in town"
+          placeholder={restaurants("taglinePlaceholder")}
           error={errors.tagline?.message}
           {...register("tagline")}
         />
@@ -341,7 +341,7 @@ const removeCover = () => {
       <FormSection label={restaurants("supportContact")}>
         <FormGroup
           label={restaurants("supportEmail")}
-          placeholder="support@restaurant.example"
+          placeholder="service@musterrestaurant.de"
           error={errors.supportContact?.email?.message}
           {...register("supportContact.email")}
         />
@@ -349,14 +349,14 @@ const removeCover = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[24px]">
           <FormGroup
             label={restaurants("whatsapp")}
-            placeholder="+4915123456789"
+            placeholder="+49 151 23456789"
             error={errors.supportContact?.whatsapp?.message}
             {...register("supportContact.whatsapp")}
           />
 
           <FormGroup
             label={restaurants("phone")}
-            placeholder="+493012345678"
+            placeholder="+49 30 12345678"
             error={errors.supportContact?.phone?.message}
             {...register("supportContact.phone")}
           />
@@ -366,7 +366,7 @@ const removeCover = () => {
       <FormSection label={restaurants("domainVisibility")}>
         <FormGroup
           label={restaurants("customDomain")}
-          placeholder="www.yourdomain.com"
+          placeholder="www.musterrestaurant.de"
           error={errors.customDomain?.message}
           {...register("customDomain")}
         />

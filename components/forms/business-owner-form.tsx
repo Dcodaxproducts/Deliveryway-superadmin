@@ -1797,14 +1797,14 @@ export default function BusinessOwnerForm({
           <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
             <FormGroup
               label={`${businessOwners("firstName")} *`}
-              placeholder="John"
+              placeholder="Anna"
               error={readError(errors, "user.firstName")}
               disabled={isEdit}
               {...register("user.firstName")}
             />
             <FormGroup
               label={`${businessOwners("lastName")} *`}
-              placeholder="Doe"
+              placeholder="Müller"
               error={readError(errors, "user.lastName")}
               disabled={isEdit}
               {...register("user.lastName")}
@@ -1814,7 +1814,7 @@ export default function BusinessOwnerForm({
           <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
             <FormGroup
               label={`${authLabel("email")} *`}
-              placeholder="owner@brand.com"
+              placeholder="anna.mueller@muster-gastronomie.de"
               error={readError(errors, "user.email")}
               disabled={isEdit}
               {...register("user.email")}
@@ -1856,7 +1856,7 @@ export default function BusinessOwnerForm({
       <FormSection label={businessOwners("tenantBusiness")}>
         <FormGroup
           label={`${businessOwners("businessName")} *`}
-          placeholder="Riverside Hospitality"
+          placeholder="Muster Gastronomie GmbH"
           error={isEdit ? readError(errors, "name") : readError(errors, "tenant.name")}
           {...(isEdit ? register("name") : register("tenant.name"))}
         />
@@ -1900,13 +1900,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("website")}
-                placeholder="https://business.example"
+                placeholder="https://muster-gastronomie.de"
                 error={readError(errors, "tenant.socialLinks.website")}
                 {...register("tenant.socialLinks.website")}
               />
               <FormGroup
                 label={businessOwners("facebook")}
-                placeholder="https://facebook.com/riversidehospitality"
+                placeholder="https://facebook.com/mustergastronomie"
                 error={readError(errors, "tenant.socialLinks.facebook")}
                 {...register("tenant.socialLinks.facebook")}
               />
@@ -1915,13 +1915,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("instagram")}
-                placeholder="https://instagram.com/riversidehospitality"
+                placeholder="https://instagram.com/mustergastronomie"
                 error={readError(errors, "tenant.socialLinks.instagram")}
                 {...register("tenant.socialLinks.instagram")}
               />
               <FormGroup
                 label={businessOwners("linkedin")}
-                placeholder="https://linkedin.com/company/riversidehospitality"
+                placeholder="https://linkedin.com/company/muster-gastronomie"
                 error={readError(errors, "tenant.socialLinks.linkedin")}
                 {...register("tenant.socialLinks.linkedin")}
               />
@@ -1935,14 +1935,14 @@ export default function BusinessOwnerForm({
           <FormSection label={restaurants("restaurantSetup")}>
             <FormGroup
               label={`${restaurants("restaurantName")} *`}
-              placeholder="Riverside Kitchen"
+              placeholder="Musterküche Berlin"
               error={readError(errors, "restaurant.name")}
               {...register("restaurant.name")}
             />
 
             <FormGroup
               label={restaurants("tagline")}
-              placeholder="Best meals in town"
+              placeholder={restaurants("taglinePlaceholder")}
               error={readError(errors, "restaurant.tagline")}
               {...register("restaurant.tagline")}
             />
@@ -1956,7 +1956,7 @@ export default function BusinessOwnerForm({
 
             <FormGroup
               label={restaurants("customDomain")}
-              placeholder="orders.restaurant.example"
+              placeholder="bestellen.musterrestaurant.de"
               error={readError(errors, "restaurant.customDomain")}
               {...register("restaurant.customDomain")}
             />
@@ -2006,19 +2006,19 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-3">
               <FormGroup
                 label={restaurants("supportEmail")}
-                placeholder="support@restaurant.example"
+                placeholder="service@musterrestaurant.de"
                 error={readError(errors, "restaurant.supportContact.email")}
                 {...register("restaurant.supportContact.email")}
               />
               <FormGroup
                 label={restaurants("whatsapp")}
-                placeholder="+4915123456789"
+                placeholder="+49 151 23456789"
                 error={readError(errors, "restaurant.supportContact.whatsapp")}
                 {...register("restaurant.supportContact.whatsapp")}
               />
               <FormGroup
                 label={restaurants("phone")}
-                placeholder="+493012345678"
+                placeholder="+49 30 12345678"
                 error={readError(errors, "restaurant.supportContact.phone")}
                 {...register("restaurant.supportContact.phone")}
               />
@@ -2027,13 +2027,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("facebook")}
-                placeholder="https://facebook.com/restaurant"
+                placeholder="https://facebook.com/musterrestaurant"
                 error={readError(errors, "restaurant.socialMedia.facebook")}
                 {...register("restaurant.socialMedia.facebook")}
               />
               <FormGroup
                 label={businessOwners("instagram")}
-                placeholder="https://instagram.com/restaurant"
+                placeholder="https://instagram.com/musterrestaurant"
                 error={readError(errors, "restaurant.socialMedia.instagram")}
                 {...register("restaurant.socialMedia.instagram")}
               />
@@ -2042,13 +2042,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("tiktok")}
-                placeholder="https://tiktok.com/@restaurant"
+                placeholder="https://tiktok.com/@musterrestaurant"
                 error={readError(errors, "restaurant.socialMedia.tiktok")}
                 {...register("restaurant.socialMedia.tiktok")}
               />
               <FormGroup
                 label={businessOwners("youtube")}
-                placeholder="https://youtube.com/@restaurant"
+                placeholder="https://youtube.com/@musterrestaurant"
                 error={readError(errors, "restaurant.socialMedia.youtube")}
                 {...register("restaurant.socialMedia.youtube")}
               />
@@ -2212,13 +2212,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("street")}
-                placeholder={businessOwners("streetAddress")}
+                placeholder={businessOwners("streetAddressPlaceholder")}
                 error={readError(errors, "branch.street")}
                 {...register("branch.street")}
               />
               <FormGroup
                 label={businessOwners("shopNumber")}
-                placeholder={businessOwners("shopNumber")}
+                placeholder={businessOwners("shopNumberPlaceholder")}
                 error={readError(errors, "branch.shopNumber")}
                 {...register("branch.shopNumber")}
               />
@@ -2227,13 +2227,13 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("postalCode")}
-                placeholder={businessOwners("postalCode")}
+                placeholder="10115"
                 error={readError(errors, "branch.postalCode")}
                 {...register("branch.postalCode")}
               />
               <FormGroup
                 label={businessOwners("area")}
-                placeholder={businessOwners("area")}
+                placeholder="Mitte"
                 error={readError(errors, "branch.area")}
                 {...register("branch.area")}
               />
@@ -2257,7 +2257,7 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-3">
               <FormGroup
                 label={businessOwners("country")}
-                placeholder="Germany"
+                placeholder={businessOwners("countryPlaceholder")}
                 error={readError(errors, "branch.country")}
                 {...register("branch.country")}
               />
@@ -2295,7 +2295,7 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("baseDeliveryFee")}
-                placeholder="100"
+                placeholder="3.50"
                 type="number"
                 step="0.01"
                 error={readError(errors, "branch.settings.deliveryConfig.deliveryFee")}
@@ -2318,7 +2318,7 @@ export default function BusinessOwnerForm({
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
               <FormGroup
                 label={businessOwners("minimumOrderAmount")}
-                placeholder="500"
+                placeholder="15.00"
                 type="number"
                 step="0.01"
                 error={readError(errors, "branch.settings.deliveryConfig.minOrderAmount")}
@@ -2328,7 +2328,7 @@ export default function BusinessOwnerForm({
               />
               <FormGroup
                 label={branches("freeDeliveryThreshold")}
-                placeholder="1500"
+                placeholder="40.00"
                 type="number"
                 step="0.01"
                 error={readError(errors, "branch.settings.deliveryConfig.freeDeliveryThreshold")}
@@ -2405,7 +2405,7 @@ export default function BusinessOwnerForm({
                         label={branches("deliveryFee")}
                         type="number"
                         step="0.01"
-                        placeholder="100"
+                        placeholder="3.50"
                         {...register(
                           `branch.settings.deliveryConfig.zoneBands.${index}.deliveryFee`,
                           { valueAsNumber: true }
@@ -2415,7 +2415,7 @@ export default function BusinessOwnerForm({
                         label={businessOwners("minimumOrder")}
                         type="number"
                         step="0.01"
-                        placeholder="500"
+                        placeholder="15.00"
                         {...register(
                           `branch.settings.deliveryConfig.zoneBands.${index}.minOrderAmount`,
                           { valueAsNumber: true }
@@ -2425,7 +2425,7 @@ export default function BusinessOwnerForm({
                         label={branches("freeDeliveryThreshold")}
                         type="number"
                         step="0.01"
-                        placeholder="1500"
+                        placeholder="40.00"
                         {...register(
                           `branch.settings.deliveryConfig.zoneBands.${index}.freeDeliveryThreshold`,
                           { valueAsNumber: true }
@@ -2632,7 +2632,7 @@ export default function BusinessOwnerForm({
                           label={businessOwners("zoneDeliveryFee")}
                           type="number"
                           step="0.01"
-                          placeholder="100"
+                          placeholder="3.50"
                           {...register(
                             `branch.settings.deliveryConfig.zones.${zoneIndex}.deliveryFee`,
                             { valueAsNumber: true }
@@ -2642,7 +2642,7 @@ export default function BusinessOwnerForm({
                           label={businessOwners("minimumOrderAmount")}
                           type="number"
                           step="0.01"
-                          placeholder="500"
+                          placeholder="15.00"
                           {...register(
                             `branch.settings.deliveryConfig.zones.${zoneIndex}.minOrderAmount`,
                             { valueAsNumber: true }
@@ -2652,7 +2652,7 @@ export default function BusinessOwnerForm({
                           label={branches("freeDeliveryThreshold")}
                           type="number"
                           step="0.01"
-                          placeholder="1500"
+                          placeholder="40.00"
                           {...register(
                             `branch.settings.deliveryConfig.zones.${zoneIndex}.freeDeliveryThreshold`,
                             { valueAsNumber: true }
@@ -2748,7 +2748,7 @@ export default function BusinessOwnerForm({
                   >
                     <FormGroup
                       label={businessOwners("postalCode")}
-                      placeholder="54000"
+                      placeholder="10115"
                       {...register(
                         `branch.settings.deliveryConfig.postalCodeRules.${index}.postalCode`
                       )}
@@ -2757,7 +2757,7 @@ export default function BusinessOwnerForm({
                       label={branches("deliveryFee")}
                       type="number"
                       step="0.01"
-                      placeholder="150"
+                      placeholder="3.50"
                       {...register(
                         `branch.settings.deliveryConfig.postalCodeRules.${index}.deliveryFee`,
                         { valueAsNumber: true }
