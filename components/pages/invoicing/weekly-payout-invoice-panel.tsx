@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Download,
   Loader2,
@@ -9,14 +9,15 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   useDownloadWeeklyPayoutInvoicePdf,
-  useFetchWeeklyPayoutInvoice,
   useSendWeeklyPayoutInvoiceEmail,
 } from "@/hooks/usePackagePlans";
 import { getRestaurants } from "@/services/restaurant";
@@ -26,6 +27,14 @@ import type {
 } from "@/services/packagePlans";
 import { useGlobalCurrency } from "@/hooks/useGlobalCurrency";
 import { formatMoney } from "@/lib/currency";
+import { generatedInvoiceKeys } from "@/hooks/useGeneratedInvoices";
+import {
+  classifyManualInvoiceError,
+  generateManualRestaurantInvoice,
+  previewManualRestaurantInvoice,
+  type ManualInvoiceErrorKind,
+  type ManualRestaurantInvoicePreviewRequest,
+} from "@/services/manualRestaurantInvoices";
 
 type RestaurantOption = {
   id: string;
@@ -106,19 +115,15 @@ const getRestaurantLabel = (restaurant: RestaurantOption) => {
   );
 };
 
-const getErrorMessage = (error: unknown) => {
-  if (!error || typeof error !== "object") return null;
-
-  const maybeError = error as {
-    response?: { data?: { message?: string; error?: string } };
-    message?: string;
-  };
-
-  return null;
-};
+const createIdempotencyKey = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `invoice-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export function WeeklyPayoutInvoicePanel() {
   const invoicing = useTranslations("invoicing");
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const globalCurrency = useGlobalCurrency();
   const range = useMemo(() => getDefaultRange(), []);
   const [restaurantId, setRestaurantId] = useState("");
@@ -129,15 +134,58 @@ export function WeeklyPayoutInvoicePanel() {
   const [email, setEmail] = useState("");
   const [invoiceLocale, setInvoiceLocale] = useState<"en" | "de">("de");
   const [generationConfirmed, setGenerationConfirmed] = useState(false);
-  const manualGenerationAvailable = false;
+  const [invoice, setInvoice] = useState<WeeklyPayoutInvoice | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState("");
+  const [formError, setFormError] = useState<ManualInvoiceErrorKind | null>(
+    null,
+  );
+  const [generatedInvoiceNumber, setGeneratedInvoiceNumber] = useState("");
+  const submitInFlightRef = useRef(false);
 
-  const fetchInvoice = useFetchWeeklyPayoutInvoice();
+  const previewInvoice = useMutation({
+    mutationFn: previewManualRestaurantInvoice,
+    onSuccess: (response) => {
+      setInvoice(response.data);
+      setIdempotencyKey(createIdempotencyKey());
+      setGenerationConfirmed(false);
+      setFormError(null);
+      setGeneratedInvoiceNumber("");
+    },
+    onError: (error) => setFormError(classifyManualInvoiceError(error)),
+  });
+  const generateInvoice = useMutation({
+    mutationFn: generateManualRestaurantInvoice,
+    onSuccess: async (response) => {
+      submitInFlightRef.current = false;
+      setGeneratedInvoiceNumber(response.data.invoiceNumber);
+      setFormError(null);
+      await queryClient.invalidateQueries({
+        queryKey: generatedInvoiceKeys.lists(),
+      });
+      router.push("/invoicing/generated-history");
+    },
+    onError: (error) => {
+      submitInFlightRef.current = false;
+      setFormError(classifyManualInvoiceError(error));
+    },
+  });
   const downloadInvoice = useDownloadWeeklyPayoutInvoicePdf();
   const sendInvoiceEmail = useSendWeeklyPayoutInvoiceEmail();
 
-  const invoice = fetchInvoice.data?.data;
   const currency = globalCurrency;
+  const hasValidPeriod = Boolean(fromDate && toDate && fromDate <= toDate);
   const canSubmit = Boolean(restaurantId && fromDate && toDate);
+
+  const resetPreview = () => {
+    setInvoice(null);
+    setGenerationConfirmed(false);
+    setIdempotencyKey("");
+    setFormError(null);
+    setGeneratedInvoiceNumber("");
+    submitInFlightRef.current = false;
+    previewInvoice.reset();
+    generateInvoice.reset();
+  };
 
   const fetchRestaurantOptions = useCallback(
     async ({ search, page }: { search: string; page: number }) => {
@@ -166,9 +214,36 @@ export function WeeklyPayoutInvoicePanel() {
 
   const handlePreview = () => {
     const params = buildParams();
-    if (!params) return;
+    if (!params || !hasValidPeriod) {
+      setFormError("validation");
+      return;
+    }
 
-    fetchInvoice.mutate(params);
+    const previewRequest: ManualRestaurantInvoicePreviewRequest = {
+      ...params,
+      locale: invoiceLocale,
+    };
+    previewInvoice.mutate(previewRequest);
+  };
+
+  const handleGenerate = () => {
+    const params = buildParams();
+    if (
+      !params ||
+      !generationConfirmed ||
+      !idempotencyKey ||
+      submitInFlightRef.current
+    ) {
+      return;
+    }
+
+    submitInFlightRef.current = true;
+    generateInvoice.mutate({
+      restaurantId: params.restaurantId,
+      period: { from: params.fromDate, to: params.toDate },
+      locale: invoiceLocale,
+      idempotencyKey,
+    });
   };
 
   const handleDownload = () => {
@@ -227,6 +302,7 @@ export function WeeklyPayoutInvoicePanel() {
               onChange={(restaurant: RestaurantOption | null) => {
                 setSelectedRestaurant(restaurant);
                 setRestaurantId(restaurant?.id || "");
+                resetPreview();
               }}
               placeholder={invoicing("selectRestaurant")}
               searchPlaceholder={invoicing("searchRestaurant")}
@@ -248,25 +324,39 @@ export function WeeklyPayoutInvoicePanel() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+            <label
+              htmlFor="restaurant-invoice-from"
+              className="mb-1.5 block text-xs font-semibold text-gray-700"
+            >
               {invoicing("periodFrom")}
             </label>
             <Input
+              id="restaurant-invoice-from"
               type="date"
               value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
+              onChange={(event) => {
+                setFromDate(event.target.value);
+                resetPreview();
+              }}
               className="h-11 rounded-xl bg-white"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+            <label
+              htmlFor="restaurant-invoice-to"
+              className="mb-1.5 block text-xs font-semibold text-gray-700"
+            >
               {invoicing("periodTo")}
             </label>
             <Input
+              id="restaurant-invoice-to"
               type="date"
               value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
+              onChange={(event) => {
+                setToDate(event.target.value);
+                resetPreview();
+              }}
               className="h-11 rounded-xl bg-white"
             />
           </div>
@@ -281,9 +371,10 @@ export function WeeklyPayoutInvoicePanel() {
             <select
               id="restaurant-invoice-locale"
               value={invoiceLocale}
-              onChange={(event) =>
-                setInvoiceLocale(event.target.value as "en" | "de")
-              }
+              onChange={(event) => {
+                setInvoiceLocale(event.target.value as "en" | "de");
+                resetPreview();
+              }}
               className="h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="de">{invoicing("localeGerman")}</option>
@@ -320,10 +411,10 @@ export function WeeklyPayoutInvoicePanel() {
               type="button"
               variant="primary"
               onClick={handlePreview}
-              disabled={!canSubmit || fetchInvoice.isPending}
+              disabled={!canSubmit || previewInvoice.isPending}
               className="h-11 rounded-xl"
             >
-              {fetchInvoice.isPending ? (
+              {previewInvoice.isPending ? (
                 <Loader2 size={17} className="animate-spin" />
               ) : (
                 <ReceiptText size={17} />
@@ -346,20 +437,25 @@ export function WeeklyPayoutInvoicePanel() {
                 <Button
                   type="button"
                   variant="primary"
-                  disabled={!generationConfirmed || !manualGenerationAvailable}
+                  onClick={handleGenerate}
+                  disabled={!generationConfirmed || generateInvoice.isPending}
                   aria-describedby="manual-generation-status"
                   className="mt-3 h-11 w-full rounded-xl"
                 >
-                  <ShieldCheck size={17} />
+                  {generateInvoice.isPending ? (
+                    <Loader2 size={17} className="animate-spin" />
+                  ) : (
+                    <ShieldCheck size={17} />
+                  )}
                   {invoicing("generateRestaurantInvoice")}
                 </Button>
                 <p
                   id="manual-generation-status"
                   role="status"
                   aria-live="polite"
-                  className="mt-2 text-xs leading-5 text-amber-700"
+                  className="mt-2 text-xs leading-5 text-gray-600"
                 >
-                  {invoicing("manualGenerationPendingBackend")}
+                  {invoicing("manualGenerationReady")}
                 </p>
               </div>
             ) : null}
@@ -402,10 +498,22 @@ export function WeeklyPayoutInvoicePanel() {
             {invoicing("viewInvoiceHistory")}
           </Link>
 
-          {fetchInvoice.error ? (
-            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-primary">
-              {getErrorMessage(fetchInvoice.error) ||
-                invoicing("weeklyPayoutInvoiceFailed")}
+          {formError ? (
+            <p
+              role="alert"
+              className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-primary"
+            >
+              {invoicing(`manualInvoiceError.${formError}`)}
+            </p>
+          ) : null}
+          {generatedInvoiceNumber ? (
+            <p
+              role="status"
+              className="mt-3 rounded-xl bg-green-50 px-3 py-2 text-xs text-green-800"
+            >
+              {invoicing("manualGenerationSuccess", {
+                invoiceNumber: generatedInvoiceNumber,
+              })}
             </p>
           ) : null}
         </div>

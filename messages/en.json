@@ -1429,7 +1429,15 @@
     "invoiceLocale": "Invoice language",
     "confirmManualGeneration": "I reviewed the restaurant, period, language and preview and want to create the final invoice.",
     "generateRestaurantInvoice": "Generate restaurant invoice",
-    "manualGenerationPendingBackend": "Final generation is unavailable until the API provides an idempotent manual-generation endpoint. Preview, download and email remain available.",
+    "manualGenerationReady": "Generation uses the reviewed preview and safely reuses the same request key if you retry.",
+    "manualGenerationSuccess": "Invoice {invoiceNumber} was generated and sent. Opening invoice history…",
+    "manualInvoiceError": {
+      "validation": "Check the restaurant and period. The start date must not be after the end date.",
+      "conflict": "An invoice already covers all or part of this period. Choose a non-overlapping period.",
+      "permission": "You do not have permission to generate this invoice.",
+      "network": "The invoice service could not be reached. Check your connection and retry safely.",
+      "unknown": "The invoice could not be generated. Please retry or contact support."
+    },
     "viewInvoiceHistory": "View invoice history",
     "localeGerman": "German",
     "localeEnglish": "English"

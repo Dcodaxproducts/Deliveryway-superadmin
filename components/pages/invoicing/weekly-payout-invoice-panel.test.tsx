@@ -1,0 +1,260 @@
+// @vitest-environment jsdom
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import axios from "axios";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  generateManualRestaurantInvoice,
+  previewManualRestaurantInvoice,
+} from "@/services/manualRestaurantInvoices";
+import { WeeklyPayoutInvoicePanel } from "./weekly-payout-invoice-panel";
+
+const push = vi.fn();
+const invalidateQueries = vi.fn().mockResolvedValue(undefined);
+const SELECT_TEST_RESTAURANT = ["Select", "test", "restaurant"].join(" ");
+const UNSAFE_PROSE = ["unsafe", "prose"].join(" ");
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: Record<string, unknown>) => {
+    const labels: Record<string, string> = {
+      restaurant: "Restaurant",
+      selectRestaurant: "Select restaurant",
+      searchRestaurant: "Search restaurant",
+      periodFrom: "From",
+      periodTo: "To",
+      invoiceLocale: "Invoice language",
+      localeGerman: "German",
+      localeEnglish: "English",
+      previewPayoutInvoice: "Preview invoice",
+      confirmManualGeneration: "Confirm reviewed preview",
+      generateRestaurantInvoice: "Generate restaurant invoice",
+      "manualInvoiceError.validation": "Validation error",
+      "manualInvoiceError.conflict": "Overlap conflict",
+      "manualInvoiceError.permission": "Permission error",
+      "manualInvoiceError.network": "Network error",
+      "manualInvoiceError.unknown": "Unknown error",
+      manualGenerationSuccess:
+        "Generated " + String(values?.invoiceNumber ?? ""),
+    };
+    return labels[key] ?? key;
+  },
+}));
+vi.mock("next/link", () => ({
+  default: ({ children, ...props }: { children: ReactNode }) => (
+    <a {...props}>{children}</a>
+  ),
+}));
+vi.mock("@/components/ui/AsyncSelect", () => ({
+  default: ({
+    onChange,
+  }: {
+    onChange: (value: { id: string; name: string }) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ id: "restaurant-1", name: "Bäckerei Berlin" })}
+    >
+      {SELECT_TEST_RESTAURANT}
+    </button>
+  ),
+}));
+vi.mock("@/services/restaurant", () => ({ getRestaurants: vi.fn() }));
+vi.mock("@/hooks/useGlobalCurrency", () => ({
+  useGlobalCurrency: () => "EUR",
+}));
+vi.mock("@/hooks/usePackagePlans", () => ({
+  useDownloadWeeklyPayoutInvoicePdf: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+  useSendWeeklyPayoutInvoiceEmail: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+}));
+vi.mock("@/services/manualRestaurantInvoices", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("@/services/manualRestaurantInvoices")
+    >();
+  return {
+    ...actual,
+    previewManualRestaurantInvoice: vi.fn(),
+    generateManualRestaurantInvoice: vi.fn(),
+  };
+});
+
+const preview = {
+  data: {
+    invoiceNumber: "PREVIEW-1",
+    period: {
+      from: "2026-11-01T00:00:00.000Z",
+      to: "2026-12-01T00:00:00.000Z",
+    },
+    totals: {},
+    restaurant: {},
+  },
+};
+
+const generated = {
+  data: {
+    id: "invoice-1",
+    invoiceNumber: "INV-1",
+    status: "SENT" as const,
+    createdAt: "2026-12-01T10:00:00.000Z",
+  },
+};
+
+let queryClient: QueryClient;
+
+const renderPanel = () => {
+  queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
+  queryClient.invalidateQueries = invalidateQueries;
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <WeeklyPayoutInvoicePanel />
+    </QueryClientProvider>,
+  );
+};
+
+const selectRestaurantAndPreview = async (locale: "de" | "en" = "de") => {
+  fireEvent.click(screen.getByRole("button", { name: SELECT_TEST_RESTAURANT }));
+  if (locale === "en") {
+    fireEvent.change(screen.getByLabelText("Invoice language"), {
+      target: { value: "en" },
+    });
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Preview invoice" }));
+  await screen.findByText("Confirm reviewed preview");
+};
+
+const confirmAndGenerate = () => {
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Confirm reviewed preview" }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Generate restaurant invoice" }),
+  );
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  invalidateQueries.mockResolvedValue(undefined);
+  vi.mocked(previewManualRestaurantInvoice).mockResolvedValue(preview as never);
+  vi.mocked(generateManualRestaurantInvoice).mockResolvedValue(generated);
+});
+afterEach(cleanup);
+
+describe("WeeklyPayoutInvoicePanel manual generation", () => {
+  it("previews non-mutating invoice data with the selected locale", async () => {
+    renderPanel();
+    await selectRestaurantAndPreview("en");
+    expect(previewManualRestaurantInvoice).toHaveBeenCalledWith(
+      expect.objectContaining({ restaurantId: "restaurant-1", locale: "en" }),
+      expect.anything(),
+    );
+  });
+
+  it("generates once, invalidates history, and navigates after success", async () => {
+    let resolveGeneration: (value: typeof generated) => void = () => undefined;
+    vi.mocked(generateManualRestaurantInvoice).mockReturnValue(
+      new Promise((resolve) => {
+        resolveGeneration = resolve;
+      }),
+    );
+    renderPanel();
+    await selectRestaurantAndPreview();
+    confirmAndGenerate();
+    await waitFor(() =>
+      expect(generateManualRestaurantInvoice).toHaveBeenCalledTimes(1),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Generate restaurant invoice" }),
+    );
+    expect(generateManualRestaurantInvoice).toHaveBeenCalledTimes(1);
+    resolveGeneration(generated);
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/invoicing/generated-history"),
+    );
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["generated-invoices", "list"],
+    });
+  });
+
+  it("retries a network failure with the identical idempotency key", async () => {
+    vi.mocked(generateManualRestaurantInvoice)
+      .mockRejectedValueOnce(new axios.AxiosError("offline"))
+      .mockResolvedValueOnce(generated);
+    renderPanel();
+    await selectRestaurantAndPreview();
+    confirmAndGenerate();
+    await screen.findByRole("alert");
+    expect(screen.getByText("Network error")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Generate restaurant invoice" }),
+    );
+    await waitFor(() =>
+      expect(generateManualRestaurantInvoice).toHaveBeenCalledTimes(2),
+    );
+    const first = vi.mocked(generateManualRestaurantInvoice).mock.calls[0][0];
+    const second = vi.mocked(generateManualRestaurantInvoice).mock.calls[1][0];
+    expect(second.idempotencyKey).toBe(first.idempotencyKey);
+  });
+
+  it.each([
+    [409, "Overlap conflict"],
+    [403, "Permission error"],
+  ] as const)(
+    "shows a localized HTTP %s generation error",
+    async (status, message) => {
+      vi.mocked(generateManualRestaurantInvoice).mockRejectedValue(
+        new axios.AxiosError(
+          UNSAFE_PROSE,
+          "ERR_BAD_RESPONSE",
+          undefined,
+          undefined,
+          {
+            status,
+            statusText: "Error",
+            headers: {},
+            config: { headers: {} as never },
+            data: { message: UNSAFE_PROSE },
+          },
+        ),
+      );
+      renderPanel();
+      await selectRestaurantAndPreview();
+      confirmAndGenerate();
+      expect(await screen.findByText(message)).toBeTruthy();
+      expect(screen.queryByText(UNSAFE_PROSE)).toBeNull();
+    },
+  );
+
+  it("validates an inverted period without calling preview", async () => {
+    renderPanel();
+    fireEvent.click(
+      screen.getByRole("button", { name: SELECT_TEST_RESTAURANT }),
+    );
+    fireEvent.change(screen.getByLabelText("From"), {
+      target: { value: "2026-12-02" },
+    });
+    fireEvent.change(screen.getByLabelText("To"), {
+      target: { value: "2026-12-01" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Preview invoice" }));
+    expect(await screen.findByText("Validation error")).toBeTruthy();
+    expect(previewManualRestaurantInvoice).not.toHaveBeenCalled();
+  });
+});

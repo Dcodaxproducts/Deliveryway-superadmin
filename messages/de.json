@@ -1429,7 +1429,15 @@
     "invoiceLocale": "Rechnungssprache",
     "confirmManualGeneration": "Ich habe Restaurant, Zeitraum, Sprache und Vorschau geprüft und möchte die endgültige Rechnung erstellen.",
     "generateRestaurantInvoice": "Restaurantrechnung erstellen",
-    "manualGenerationPendingBackend": "Die endgültige Erstellung ist erst verfügbar, wenn die API einen idempotenten Endpunkt zur manuellen Erstellung bereitstellt. Vorschau, Download und E-Mail bleiben verfügbar.",
+    "manualGenerationReady": "Die Erstellung verwendet die geprüfte Vorschau und nutzt bei einem erneuten Versuch sicher denselben Anfrageschlüssel.",
+    "manualGenerationSuccess": "Rechnung {invoiceNumber} wurde erstellt und versendet. Der Rechnungsverlauf wird geöffnet…",
+    "manualInvoiceError": {
+      "validation": "Prüfe Restaurant und Zeitraum. Das Startdatum darf nicht nach dem Enddatum liegen.",
+      "conflict": "Eine Rechnung deckt diesen Zeitraum bereits ganz oder teilweise ab. Wähle einen Zeitraum ohne Überschneidung.",
+      "permission": "Du hast keine Berechtigung, diese Rechnung zu erstellen.",
+      "network": "Der Rechnungsdienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es sicher erneut.",
+      "unknown": "Die Rechnung konnte nicht erstellt werden. Versuche es erneut oder kontaktiere den Support."
+    },
     "viewInvoiceHistory": "Rechnungsverlauf anzeigen",
     "localeGerman": "Deutsch",
     "localeEnglish": "Englisch"
