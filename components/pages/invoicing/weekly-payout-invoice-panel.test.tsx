@@ -45,6 +45,7 @@ vi.mock("next-intl", () => ({
       "manualInvoiceError.unknown": "Unknown error",
       manualGenerationSuccess:
         "Generated " + String(values?.invoiceNumber ?? ""),
+      viewInvoiceHistory: "View invoice history",
     };
     return labels[key] ?? key;
   },
@@ -158,6 +159,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("WeeklyPayoutInvoicePanel manual generation", () => {
+  it("keeps generated history reachable from the workflow", () => {
+    renderPanel();
+    expect(
+      screen.getByRole("link", { name: "View invoice history" }).getAttribute("href"),
+    ).toBe("/invoicing/generated-history");
+  });
+
   it("previews non-mutating invoice data with the selected locale", async () => {
     renderPanel();
     await selectRestaurantAndPreview("en");

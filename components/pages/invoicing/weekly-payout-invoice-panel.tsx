@@ -383,10 +383,14 @@ export function WeeklyPayoutInvoicePanel() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+            <label
+              htmlFor="restaurant-invoice-email"
+              className="mb-1.5 block text-xs font-semibold text-gray-700"
+            >
               {invoicing("emailOverride")}
             </label>
             <Input
+              id="restaurant-invoice-email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -590,8 +594,8 @@ function PayoutPreview({
       </div>
 
       {monthlyBilling.length > 0 ? (
-        <div className="mt-5 overflow-hidden rounded-2xl bg-white">
-          <div className="grid grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
+        <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
+          <div className="grid min-w-[700px] grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
             <span>{invoicing("billingMonth")}</span>
             <span className="text-right">
               {invoicing("commissionThisMonth")}
@@ -609,7 +613,7 @@ function PayoutPreview({
           {monthlyBilling.map((month) => (
             <div
               key={month.month || "month"}
-              className="grid grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
+              className="grid min-w-[700px] grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
             >
               <span className="font-medium text-gray-900">
                 {month.month || "-"}
@@ -631,8 +635,8 @@ function PayoutPreview({
         </div>
       ) : null}
 
-      <div className="mt-5 overflow-hidden rounded-2xl bg-white">
-        <div className="grid grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
+      <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
+        <div className="grid min-w-[620px] grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
           <span>{invoicing("orderId")}</span>
           <span className="text-right">{invoicing("gross")}</span>
           <span className="text-right">{invoicing("commission")}</span>
@@ -643,7 +647,7 @@ function PayoutPreview({
           visibleLineItems.map((item, index) => (
             <div
               key={`${item.orderId || "order"}-${index}`}
-              className="grid grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
+              className="grid min-w-[620px] grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
             >
               <span className="truncate font-medium text-gray-900">
                 {item.orderId || "-"}
