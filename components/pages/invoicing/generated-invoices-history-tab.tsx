@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, FileText, Loader2, Mail, Search } from "lucide-react";
@@ -218,11 +217,8 @@ export function GeneratedInvoicesHistoryTab() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [restaurant, setRestaurant] = useState<RestaurantOption | null>(null);
-  const [cursorHistory, setCursorHistory] = useState<Array<string | undefined>>([
-    undefined,
-  ]);
-  const currentCursor = cursorHistory.at(-1);
-  const resetPagination = () => setCursorHistory([undefined]);
+  const [page, setPage] = useState(1);
+  const resetPagination = () => setPage(1);
 
   const params = useMemo(() => {
     return {
@@ -232,10 +228,10 @@ export function GeneratedInvoicesHistoryTab() {
       fromDate: fromDate || undefined,
       toDate: toDate || undefined,
       restaurantId: restaurant?.id,
-      cursor: currentCursor,
-      limit: 25,
+      page,
+      limit: 15,
     };
-  }, [currentCursor, fromDate, kind, restaurant?.id, status, toDate]);
+  }, [fromDate, kind, page, restaurant?.id, status, toDate]);
 
   const generatedInvoicesQuery = useGetGeneratedInvoices(params);
   const cancelInvoice = useCancelGeneratedInvoice();
@@ -267,9 +263,11 @@ export function GeneratedInvoicesHistoryTab() {
   };
   const response = generatedInvoicesQuery.data;
   const invoices = response?.data ?? [];
-  const hasMore = Boolean(response?.meta?.hasMore);
-  const nextCursor = response?.meta?.nextCursor ?? undefined;
-  const page = cursorHistory.length;
+  const total = response?.meta?.total ?? 0;
+  const totalPages = response?.meta?.totalPages ?? 0;
+  const hasMore = Boolean(
+    response?.meta?.hasNextPage ?? response?.meta?.hasMore,
+  );
   const isLoading =
     generatedInvoicesQuery.isLoading || generatedInvoicesQuery.isFetching;
   useEffect(() => {
@@ -279,9 +277,15 @@ export function GeneratedInvoicesHistoryTab() {
       !generatedInvoicesQuery.isError &&
       invoices.length === 0
     ) {
-      setCursorHistory((history) => history.slice(0, -1));
+      setPage(Math.max(1, totalPages));
     }
-  }, [generatedInvoicesQuery.isError, invoices.length, isLoading, page]);
+  }, [
+    generatedInvoicesQuery.isError,
+    invoices.length,
+    isLoading,
+    page,
+    totalPages,
+  ]);
 
   const fetchRestaurants = useCallback(
     async ({
@@ -309,7 +313,7 @@ export function GeneratedInvoicesHistoryTab() {
     setFromDate("");
     setToDate("");
     setRestaurant(null);
-    setCursorHistory([undefined]);
+    setPage(1);
   };
 
   return (
@@ -321,16 +325,21 @@ export function GeneratedInvoicesHistoryTab() {
           </div>
           <div>
             <h2 className="text-base font-semibold text-dark">
-              {auditT("generatednvoiceistory")}</h2>
+              {auditT("generatednvoiceistory")}
+            </h2>
             <p className="text-sm text-gray-500">
-              {auditT("searcheneratedayoutndubscriptionocumentsithoutddingnoth")}</p>
+              {auditT(
+                "searcheneratedayoutndubscriptionocumentsithoutddingnoth",
+              )}
+            </p>
           </div>
         </div>
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              {auditT("kind")}</label>
+              {auditT("kind")}
+            </label>
             <Select
               value={kind}
               onValueChange={(value) => {
@@ -353,7 +362,8 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              {auditT("status")}</label>
+              {auditT("status")}
+            </label>
             <Select
               value={status}
               onValueChange={(value) => {
@@ -414,7 +424,8 @@ export function GeneratedInvoicesHistoryTab() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-dark">
-              {auditT("restaurant")}</label>
+              {auditT("restaurant")}
+            </label>
             <AsyncSelect
               value={restaurant}
               onChange={(value) => {
@@ -432,7 +443,8 @@ export function GeneratedInvoicesHistoryTab() {
 
         <div className="mt-4 flex justify-end">
           <Button type="button" variant="outline" onClick={clearFilters}>
-            {auditT("clearilters")}</Button>
+            {auditT("clearilters")}
+          </Button>
         </div>
       </div>
 
@@ -446,7 +458,9 @@ export function GeneratedInvoicesHistoryTab() {
               <TableHead>{auditT("tenantestaurantranch")}</TableHead>
               <TableHead>{auditT("linkedd")}</TableHead>
               <TableHead>{auditT("period")}</TableHead>
-              <TableHead className="text-right">{auditT("totaleceived")}</TableHead>
+              <TableHead className="text-right">
+                {auditT("totaleceived")}
+              </TableHead>
               <TableHead>{auditT("activity")}</TableHead>
               <TableHead>{auditT("document")}</TableHead>
               <TableHead>{auditT("actions")}</TableHead>
@@ -458,7 +472,8 @@ export function GeneratedInvoicesHistoryTab() {
                 <TableCell colSpan={10} className="h-48 text-center">
                   <div className="flex items-center justify-center gap-2 text-gray-500">
                     <Loader2 className="size-5 animate-spin" />
-                    {auditT("loadingeneratednvoices")}</div>
+                    {auditT("loadingeneratednvoices")}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : generatedInvoicesQuery.isError ? (
@@ -490,9 +505,11 @@ export function GeneratedInvoicesHistoryTab() {
                     </div>
                     <div>
                       <p className="font-semibold text-dark">
-                        {auditT("noeneratednvoicesound")}</p>
+                        {auditT("noeneratednvoicesound")}
+                      </p>
                       <p className="text-sm">
-                        {auditT("tryhangingheindtatusateangerestaurantilter")}</p>
+                        {auditT("tryhangingheindtatusateangerestaurantilter")}
+                      </p>
                     </div>
                   </div>
                 </TableCell>
@@ -520,7 +537,10 @@ export function GeneratedInvoicesHistoryTab() {
                       </div>
                       <div className="text-xs text-gray-500">
                         {historyT("generatedAt", {
-                          date: formatDate(invoice.generatedAt || invoice.createdAt, locale),
+                          date: formatDate(
+                            invoice.generatedAt || invoice.createdAt,
+                            locale,
+                          ),
                         })}
                       </div>
                     </TableCell>
@@ -538,9 +558,21 @@ export function GeneratedInvoicesHistoryTab() {
                     </TableCell>
                     <TableCell>
                       <div className="max-w-[260px] space-y-1 text-sm">
-                        <div>{historyT("tenantName", { name: getSnapshotName(invoice, "tenant") })}</div>
-                        <div>{historyT("restaurantName", { name: getSnapshotName(invoice, "restaurant") })}</div>
-                        <div>{historyT("branchName", { name: getSnapshotName(invoice, "branch") })}</div>
+                        <div>
+                          {historyT("tenantName", {
+                            name: getSnapshotName(invoice, "tenant"),
+                          })}
+                        </div>
+                        <div>
+                          {historyT("restaurantName", {
+                            name: getSnapshotName(invoice, "restaurant"),
+                          })}
+                        </div>
+                        <div>
+                          {historyT("branchName", {
+                            name: getSnapshotName(invoice, "branch"),
+                          })}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -572,7 +604,8 @@ export function GeneratedInvoicesHistoryTab() {
                       </div>
                       {invoice.kind === "WEEKLY_PAYOUT" ? (
                         <div className="text-xs font-normal text-gray-500">
-                          {auditT("restauranteceived")}</div>
+                          {auditT("restauranteceived")}
+                        </div>
                       ) : null}
                     </TableCell>
                     <TableCell>
@@ -580,7 +613,9 @@ export function GeneratedInvoicesHistoryTab() {
                         <div>
                           {historyT("activity", {
                             sent: numericValue(invoice.sentCount),
-                            downloaded: numericValue(invoice.downloadCount ?? invoice.downloadsCount),
+                            downloaded: numericValue(
+                              invoice.downloadCount ?? invoice.downloadsCount,
+                            ),
                           })}
                         </div>
                         <div className="text-xs text-gray-500">
@@ -595,7 +630,11 @@ export function GeneratedInvoicesHistoryTab() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{documentType.toUpperCase() === "PDF" ? "PDF" : historyT("unknownValue")}</TableCell>
+                    <TableCell>
+                      {documentType.toUpperCase() === "PDF"
+                        ? "PDF"
+                        : historyT("unknownValue")}
+                    </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-2">
                         <Button
@@ -610,7 +649,8 @@ export function GeneratedInvoicesHistoryTab() {
                           ) : (
                             <Eye className="size-4" />
                           )}
-                          {auditT("view")}</Button>
+                          {auditT("view")}
+                        </Button>
                         {invoice.status === "CANCELLED" ? (
                           <Button
                             type="button"
@@ -623,7 +663,8 @@ export function GeneratedInvoicesHistoryTab() {
                             recreateInvoice.variables === invoice.id ? (
                               <Loader2 className="size-4 animate-spin" />
                             ) : null}
-                            {auditT("regenerate")}</Button>
+                            {auditT("regenerate")}
+                          </Button>
                         ) : (
                           <>
                             <Button
@@ -639,7 +680,8 @@ export function GeneratedInvoicesHistoryTab() {
                               ) : (
                                 <Mail className="size-4" />
                               )}
-                              {auditT("resend")}</Button>
+                              {auditT("resend")}
+                            </Button>
                             <Button
                               type="button"
                               size="sm"
@@ -651,7 +693,8 @@ export function GeneratedInvoicesHistoryTab() {
                               cancelInvoice.variables === invoice.id ? (
                                 <Loader2 className="size-4 animate-spin" />
                               ) : null}
-                              {auditT("cancel")}</Button>
+                              {auditT("cancel")}
+                            </Button>
                           </>
                         )}
                       </div>
@@ -664,28 +707,23 @@ export function GeneratedInvoicesHistoryTab() {
         </Table>
 
         <DataPagination
-          summary={historyT("pageSummary", { page, count: invoices.length })}
+          summary={historyT("pageSummary", {
+            page,
+            totalPages: Math.max(1, totalPages),
+            total,
+          })}
           previousLabel={historyT("previous")}
           nextLabel={historyT("next")}
           page={page}
-          totalPages={page + (hasMore && nextCursor ? 1 : 0)}
-          hasNextPage={hasMore && Boolean(nextCursor)}
+          totalPages={Math.max(1, totalPages)}
+          hasNextPage={hasMore}
           isLoading={isLoading}
           isError={generatedInvoicesQuery.isError}
-          onPrevious={() =>
-            setCursorHistory((history) => history.slice(0, -1))
-          }
+          onPrevious={() => setPage((current) => Math.max(1, current - 1))}
           onNext={() =>
-            nextCursor &&
-            setCursorHistory((history) => [...history, nextCursor])
+            setPage((current) => Math.min(Math.max(1, totalPages), current + 1))
           }
-          onPageChange={(targetPage) => {
-            if (targetPage === page + 1 && nextCursor) {
-              setCursorHistory((history) => [...history, nextCursor]);
-            } else if (targetPage >= 1 && targetPage < page) {
-              setCursorHistory((history) => history.slice(0, targetPage));
-            }
-          }}
+          onPageChange={setPage}
         />
       </div>
     </div>

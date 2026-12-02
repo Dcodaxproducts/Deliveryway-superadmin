@@ -2291,7 +2291,7 @@
     "lastSentTo": "Zuletzt gesendet: {date} an {email}",
     "showingInvoices": "{count, plural, =0 {Keine Rechnungen} one {# Rechnung wird angezeigt} other {# Rechnungen werden angezeigt}}",
     "unknownValue": "Unbekannt",
-    "pageSummary": "Seite {page} · {count} Dokumente",
+    "pageSummary": "Seite {page} von {totalPages} · {total} Dokumente",
     "loadFailed": "Die generierten Rechnungen konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "previous": "Zurück",

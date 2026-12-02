@@ -26,7 +26,7 @@ export type GeneratedInvoicesParams = {
   toDate?: string;
   restaurantId?: string;
   branchId?: string;
-  cursor?: string;
+  page?: number;
   limit?: number;
 };
 
@@ -92,8 +92,12 @@ export type GeneratedInvoicesResponse = {
   success?: boolean;
   data?: GeneratedInvoice[];
   meta?: {
-    nextCursor?: string | null;
+    page?: number;
+    total?: number;
+    totalPages?: number;
     hasMore?: boolean;
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
     limit?: number;
   };
   message?: string;

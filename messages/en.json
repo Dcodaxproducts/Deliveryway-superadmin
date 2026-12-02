@@ -2291,7 +2291,7 @@
     "lastSentTo": "Last sent: {date} to {email}",
     "showingInvoices": "{count, plural, =0 {No invoices} one {Showing # invoice} other {Showing # invoices}}",
     "unknownValue": "Unknown",
-    "pageSummary": "Page {page} · {count} documents",
+    "pageSummary": "Page {page} of {totalPages} · {total} documents",
     "loadFailed": "Generated invoices could not be loaded.",
     "retry": "Try again",
     "previous": "Previous",
