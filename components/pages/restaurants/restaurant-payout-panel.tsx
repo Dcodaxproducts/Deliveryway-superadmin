@@ -369,6 +369,7 @@ export function RestaurantPayoutPanel({
             previousLabel={auditT("previous")}
             nextLabel={auditT("next")}
             page={payoutPage}
+            totalPages={Math.max(1, payoutRequestsQuery.data?.meta.totalPages ?? 1)}
             hasNextPage={
               payoutPage < (payoutRequestsQuery.data?.meta.totalPages ?? 1)
             }
@@ -380,6 +381,7 @@ export function RestaurantPayoutPanel({
               setPayoutPage((page) => Math.max(1, page - 1))
             }
             onNext={() => setPayoutPage((page) => page + 1)}
+            onPageChange={setPayoutPage}
           />
         </div>
       </div>

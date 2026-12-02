@@ -50,8 +50,33 @@ test("weekly payout navigation and page labels are localized in English and Germ
 
   assert.equal(en.navigation.weeklyPayout, "Weekly Payout");
   assert.equal(de.navigation.weeklyPayout, "Wöchentliche Auszahlung");
-  assert.ok(en.invoicing.weeklyPayoutTitle);
-  assert.ok(de.invoicing.weeklyPayoutTitle);
+  const requiredInvoicingKeys = [
+    "weeklyPayoutTitle",
+    "weeklyPayoutDescription",
+    "weeklyPayoutInvoice",
+    "weeklyPayoutInvoiceDescription",
+    "selectRestaurant",
+    "searchRestaurant",
+    "periodFrom",
+    "periodTo",
+    "invoiceLocale",
+    "localeGerman",
+    "localeEnglish",
+    "emailOverride",
+    "emailOverridePlaceholder",
+    "previewPayoutInvoice",
+    "confirmManualGeneration",
+    "generateRestaurantInvoice",
+    "downloadPdf",
+    "sendEmail",
+    "viewInvoiceHistory",
+  ];
+
+  for (const key of requiredInvoicingKeys) {
+    assert.equal(typeof en.invoicing[key], "string", `missing English ${key}`);
+    assert.equal(typeof de.invoicing[key], "string", `missing German ${key}`);
+    assert.notEqual(de.invoicing[key], en.invoicing[key], `untranslated German ${key}`);
+  }
 });
 
 test("manual invoice panel keeps mobile tables scrollable and labels email input", async () => {

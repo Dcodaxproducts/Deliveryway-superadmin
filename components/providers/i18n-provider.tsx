@@ -114,7 +114,11 @@ export function I18nProvider({ children }: I18nProviderProps) {
 
   return (
     <AppLocaleContext.Provider value={contextValue}>
-      <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
+      <NextIntlClientProvider
+        key={locale}
+        locale={locale}
+        messages={MESSAGES[locale]}
+      >
         {children}
       </NextIntlClientProvider>
     </AppLocaleContext.Provider>
