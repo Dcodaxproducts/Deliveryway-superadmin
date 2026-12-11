@@ -31,7 +31,18 @@ vi.mock("@/lib/currency", () => ({
 }));
 vi.mock("@/hooks/usePayoutRequests", () => ({
   useRestaurantWallet: () => ({
-    data: { currency: "EUR", availablePayoutBalance: 500 },
+    data: {
+      currency: "EUR",
+      availablePayoutBalance: 500,
+      platformHeldAmount: 4059,
+      serviceFeeAmount: 117.81,
+      serviceFeeTaxIncluded: true,
+      restaurantTransactionFeeAmount: 160.05,
+      restaurantTransactionFeesTaxIncluded: false,
+      totalDeductionsAmount: 277.86,
+      currentNetAmount: 3781.14,
+      reconciliationDifferenceAmount: 0,
+    },
     isLoading: false,
     isFetching: false,
     isError: false,
@@ -106,5 +117,21 @@ describe("RestaurantPayoutPanel pagination", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(refetch).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("navigation", { name: "Page 1 of 1" })).toBeTruthy();
+  });
+
+  it("shows the tax-inclusive service fee without a separate VAT deduction", () => {
+    render(<RestaurantPayoutPanel restaurantId="restaurant-1" />);
+
+    expect(screen.getByText("serviceFeeIncludingVat")).toBeTruthy();
+    expect(screen.getByText("117.81 EUR")).toBeTruthy();
+    expect(
+      screen.getByText("restaurantPaidTransactionFeesExcludingTax"),
+    ).toBeTruthy();
+    expect(screen.getByText("160.05 EUR")).toBeTruthy();
+    expect(screen.getByText("totalDeductions")).toBeTruthy();
+    expect(screen.getByText("277.86 EUR")).toBeTruthy();
+    expect(screen.getByText("currentNet")).toBeTruthy();
+    expect(screen.getByText("3781.14 EUR")).toBeTruthy();
+    expect(screen.queryByText("vatPercentage")).toBeNull();
   });
 });
