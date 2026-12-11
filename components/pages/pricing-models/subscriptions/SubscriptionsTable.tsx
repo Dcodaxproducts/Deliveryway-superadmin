@@ -9,7 +9,7 @@ import {
   Pencil,
   ReceiptText,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { PackageSubscription } from "@/services/packagePlans";
 import { useGlobalCurrency } from "@/hooks/useGlobalCurrency";
@@ -27,13 +27,13 @@ type SubscriptionsTableProps = {
   onManageCharges?: (subscription: PackageSubscription) => void;
 };
 
-const formatDate = (value?: string | null) => {
+const formatDate = (value: string | null | undefined, locale: string) => {
   if (!value) return null;
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -139,6 +139,7 @@ export function SubscriptionsTable({
   const pricingModel = useTranslations("pricingModel");
   const common = useTranslations("common");
   const tables = useTranslations("tables");
+  const locale = useLocale();
   const currency = useGlobalCurrency();
   const safeTotalPages = Math.max(totalPages, 1);
   const from = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
@@ -184,6 +185,8 @@ export function SubscriptionsTable({
             {!loading &&
               subscriptions.map((item) => {
                 const plan = item.packagePlan;
+                const billingInterval =
+                  item.billingCycle ?? plan?.billingInterval;
                 const paymentStatus = item.paymentStatus || "N/A";
                 const subscriptionStatus = item.status || "N/A";
                 return (
@@ -229,14 +232,15 @@ export function SubscriptionsTable({
                               pricingModel("display.custom")}
                           </p>
                           <p className="text-xs text-gray">
-                            {plan?.billingInterval &&
-                            billingIntervalLabelKeys[plan.billingInterval]
-                              ? pricingModel(
-                                  billingIntervalLabelKeys[
-                                    plan.billingInterval
-                                  ]
-                                )
-                              : pricingModel("subscriptions.intervalNotSet")}
+                            {pricingModel("subscriptions.billingCycle")}{" "}
+                            <span className="font-semibold text-dark">
+                              {billingInterval &&
+                              billingIntervalLabelKeys[billingInterval]
+                                ? pricingModel(
+                                    billingIntervalLabelKeys[billingInterval],
+                                  )
+                                : pricingModel("subscriptions.intervalNotSet")}
+                            </span>
                           </p>
                           <p className="mt-1 text-[11px] font-medium text-gray">
                             {pricingModel("fields.payoutCycle")}: {item.payoutCycleOverride
@@ -258,19 +262,29 @@ export function SubscriptionsTable({
 
                         <div>
                           <p className="text-xs text-gray">
-                            {pricingModel("subscriptions.start")}{" "}
+                            {pricingModel("subscriptions.billingAnchor")}{" "}
                             <span className="font-semibold text-dark">
-                              {formatDate(item.startsAt) ||
+                              {formatDate(item.startsAt, locale) ||
                                 pricingModel("subscriptions.notSet")}
                             </span>
                           </p>
                           <p className="mt-1 text-xs text-gray">
-                            {pricingModel("subscriptions.next")}{" "}
+                            {pricingModel("subscriptions.nextInvoice")}{" "}
                             <span className="font-semibold text-dark">
-                              {formatDate(item.nextBillingAt) ||
+                              {formatDate(
+                                item.nextInvoiceAt ?? item.nextBillingAt,
+                                locale,
+                              ) ||
                                 pricingModel("subscriptions.notSet")}
                             </span>
                           </p>
+                          {billingInterval === "MONTHLY" ? (
+                            <p className="mt-2 max-w-[260px] text-[11px] leading-4 text-gray">
+                              {pricingModel(
+                                "subscriptions.monthlyCalendarHelp",
+                              )}
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     </td>

@@ -91,6 +91,8 @@ export type PackageSubscription = {
   startsAt?: string | null;
   endsAt?: string | null;
   nextBillingAt?: string | null;
+  billingCycle?: BillingInterval | null;
+  nextInvoiceAt?: string | null;
   payoutCycleOverride?: SubscriptionPayoutCycleOverride | null;
   note?: string | null;
   packagePlan?: PackagePlan;

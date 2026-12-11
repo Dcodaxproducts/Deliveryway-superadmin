@@ -19,6 +19,15 @@ export type RestaurantWallet = {
   reconciliationDifferenceAmount: number | null;
   availablePayoutBalance: number | null;
   currency: string | null;
+  payoutCycle: string | null;
+  payoutTimezone: string | null;
+  nextPayoutAt: string | null;
+  automaticPayout: {
+    enabled: boolean;
+    provider: string | null;
+    status: string | null;
+    reason: string | null;
+  };
   customerWalletExposure: RecordValue;
 };
 
@@ -79,6 +88,7 @@ const firstArray = (...values: unknown[]) => {
 export const normalizeWallet = (response: unknown): RestaurantWallet => {
   const data = getRecord(unwrapData(response));
   const wallet = firstRecord(data.wallet, data.account, data);
+  const automaticPayout = getRecord(wallet.automaticPayout);
 
   return {
     type: getString(wallet.type, "RESTAURANT_WALLET"),
@@ -117,6 +127,15 @@ export const normalizeWallet = (response: unknown): RestaurantWallet => {
       wallet.availablePayoutBalance ?? wallet.availableBalance,
     ),
     currency: getString(wallet.currency ?? data.currency),
+    payoutCycle: getString(wallet.payoutCycle),
+    payoutTimezone: getString(wallet.payoutTimezone),
+    nextPayoutAt: getString(wallet.nextPayoutAt),
+    automaticPayout: {
+      enabled: automaticPayout.enabled === true,
+      provider: getString(automaticPayout.provider),
+      status: getString(automaticPayout.status),
+      reason: getString(automaticPayout.reason),
+    },
     customerWalletExposure: firstRecord(
       wallet.customerWalletExposure,
       data.customerWalletExposure,

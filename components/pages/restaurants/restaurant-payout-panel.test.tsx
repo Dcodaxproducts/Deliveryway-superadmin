@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RestaurantPayoutPanel } from "./restaurant-payout-panel";
+import { normalizeWallet } from "@/services/payoutRequests";
 
 const payoutCalls: Array<{ restaurantId?: string | null; page: number; limit: number }> = [];
 const refetch = vi.fn();
@@ -18,6 +19,7 @@ const request = {
 };
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en-US",
   useTranslations: () => (key: string, values?: Record<string, unknown>) => {
     if (key === "paginationPage") return `Page ${values?.page} of ${values?.total}`;
     if (key === "previous") return "Previous";
@@ -42,6 +44,15 @@ vi.mock("@/hooks/usePayoutRequests", () => ({
       totalDeductionsAmount: 277.86,
       currentNetAmount: 3781.14,
       reconciliationDifferenceAmount: 0,
+      payoutCycle: "WEEKLY",
+      payoutTimezone: "Europe/Berlin",
+      nextPayoutAt: "2026-07-07T22:30:00.000Z",
+      automaticPayout: {
+        enabled: true,
+        provider: "STRIPE",
+        status: "READY",
+        reason: null,
+      },
     },
     isLoading: false,
     isFetching: false,
@@ -133,5 +144,45 @@ describe("RestaurantPayoutPanel pagination", () => {
     expect(screen.getByText("currentNet")).toBeTruthy();
     expect(screen.getByText("3781.14 EUR")).toBeTruthy();
     expect(screen.queryByText("vatPercentage")).toBeNull();
+  });
+
+  it("shows the API-provided automatic schedule and explains off-cycle manual payouts", () => {
+    render(<RestaurantPayoutPanel restaurantId="restaurant-1" />);
+
+    expect(screen.getByText("automaticPayoutCycle")).toBeTruthy();
+    expect(screen.getByText("payoutCycle.weekly")).toBeTruthy();
+    expect(screen.getByText("automaticPayoutWeekday")).toBeTruthy();
+    expect(screen.getByText("Wednesday")).toBeTruthy();
+    expect(screen.getByText("nextAutomaticPayoutRun")).toBeTruthy();
+    expect(screen.getByText("Wednesday, July 08, 2026")).toBeTruthy();
+    expect(screen.getByText("manualPayoutOffCycleHelp")).toBeTruthy();
+  });
+});
+
+describe("payout schedule response contract", () => {
+  it("keeps the canonical API cycle and next-run fields without browser schedule calculation", () => {
+    const wallet = normalizeWallet({
+      data: {
+        payoutCycle: "WEEKLY",
+        payoutTimezone: "Europe/Berlin",
+        nextPayoutAt: "2026-07-07T22:30:00.000Z",
+        automaticPayout: {
+          enabled: true,
+          provider: "STRIPE",
+          status: "READY",
+          reason: null,
+        },
+      },
+    });
+
+    expect(wallet.payoutCycle).toBe("WEEKLY");
+    expect(wallet.payoutTimezone).toBe("Europe/Berlin");
+    expect(wallet.nextPayoutAt).toBe("2026-07-07T22:30:00.000Z");
+    expect(wallet.automaticPayout).toEqual({
+      enabled: true,
+      provider: "STRIPE",
+      status: "READY",
+      reason: null,
+    });
   });
 });

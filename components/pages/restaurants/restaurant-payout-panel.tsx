@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   Banknote,
@@ -36,6 +36,7 @@ export function RestaurantPayoutPanel({
 }: RestaurantPayoutPanelProps) {
   const auditT = useTranslations("localizationAudit");
   const statusT = useTranslations("statusLabels");
+  const locale = useLocale();
   const [payoutPage, setPayoutPage] = useState(1);
   const walletQuery = useRestaurantWallet(restaurantId);
   const payoutRequestsQuery = useRestaurantPayoutRequests(
@@ -125,6 +126,36 @@ export function RestaurantPayoutPanel({
         <p className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-600">
           {auditT("unableooadestaurantallet")}</p>
       ) : null}
+
+      <div className="rounded-[12px] border border-gray-100 bg-gray-50/70 p-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <ScheduleDetail
+            label={auditT("automaticPayoutCycle")}
+            value={formatPayoutCycle(walletQuery.data?.payoutCycle, auditT)}
+          />
+          <ScheduleDetail
+            label={auditT("automaticPayoutWeekday")}
+            value={formatScheduleWeekday(
+              walletQuery.data?.nextPayoutAt,
+              locale,
+              auditT("notAvailable"),
+              walletQuery.data?.payoutTimezone,
+            )}
+          />
+          <ScheduleDetail
+            label={auditT("nextAutomaticPayoutRun")}
+            value={formatScheduleDate(
+              walletQuery.data?.nextPayoutAt,
+              locale,
+              auditT("notAvailable"),
+              walletQuery.data?.payoutTimezone,
+            )}
+          />
+        </div>
+        <p className="mt-3 text-xs leading-5 text-gray">
+          {auditT("manualPayoutOffCycleHelp")}
+        </p>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <SummaryCard
@@ -381,6 +412,73 @@ export function RestaurantPayoutPanel({
         </div>
       </div>
     </Card>
+  );
+}
+
+function formatPayoutCycle(
+  cycle: string | null | undefined,
+  text: (key: string) => string,
+) {
+  if (!cycle) return text("notAvailable");
+
+  const key = cycle.toLowerCase();
+  const knownCycles = new Set([
+    "daily",
+    "weekly",
+    "biweekly",
+    "monthly",
+    "manual",
+  ]);
+  return knownCycles.has(key) ? text(`payoutCycle.${key}`) : cycle;
+}
+
+function parseScheduleDate(value?: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatScheduleWeekday(
+  value: string | null | undefined,
+  locale: string,
+  fallback: string,
+  timeZone?: string | null,
+) {
+  const date = parseScheduleDate(value);
+  return date
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        ...(timeZone ? { timeZone } : {}),
+      }).format(date)
+    : fallback;
+}
+
+function formatScheduleDate(
+  value: string | null | undefined,
+  locale: string,
+  fallback: string,
+  timeZone?: string | null,
+) {
+  const date = parseScheduleDate(value);
+  return date
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        ...(timeZone ? { timeZone } : {}),
+      }).format(date)
+    : fallback;
+}
+
+function ScheduleDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray">
+        {label}
+      </p>
+      <p className="mt-1 text-sm font-semibold text-dark">{value}</p>
+    </div>
   );
 }
 
