@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   Banknote,
@@ -36,6 +36,7 @@ export function RestaurantPayoutPanel({
 }: RestaurantPayoutPanelProps) {
   const auditT = useTranslations("localizationAudit");
   const statusT = useTranslations("statusLabels");
+  const locale = useLocale();
   const [payoutPage, setPayoutPage] = useState(1);
   const walletQuery = useRestaurantWallet(restaurantId);
   const payoutRequestsQuery = useRestaurantPayoutRequests(
@@ -101,6 +102,22 @@ export function RestaurantPayoutPanel({
           </div>
           <p className="text-sm text-gray">
             {auditT("availableayoutshelatformeldmountinusommissionnveryucces")}</p>
+          {walletQuery.data?.payoutPeriod ? (
+            <p className="text-xs font-medium text-gray">
+              {auditT("currentPayoutPeriod", {
+                from: formatPayoutPeriodDate(
+                  walletQuery.data.payoutPeriod.from,
+                  locale,
+                  auditT("notAvailable"),
+                ),
+                to: formatPayoutPeriodDate(
+                  walletQuery.data.payoutPeriod.to,
+                  locale,
+                  auditT("notAvailable"),
+                ),
+              })}
+            </p>
+          ) : null}
         </div>
         <Button
           type="button"
@@ -145,48 +162,43 @@ export function RestaurantPayoutPanel({
           icon={<Banknote className="size-4" />}
           label={auditT("platformHeldAmount")}
           value={formatMoney(
-            walletQuery.data?.platformCollectedAmount,
+            walletQuery.data?.platformHeldAmount,
             currency,
           )}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={auditT("commissionOnSuccessfulOrders")}
+          label={auditT("serviceFeeIncludingVat")}
           value={formatMoney(
-            walletQuery.data?.commissionLiabilityAmount,
+            walletQuery.data?.serviceFeeAmount,
             currency,
           )}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={auditT("monthlyFeeDeductedInPayout")}
-          value={formatMoney(
-            walletQuery.data?.monthlyFeeDeductedAmount,
-            currency,
+          label={auditT(
+            walletQuery.data?.restaurantTransactionFeesTaxIncluded === true
+              ? "restaurantPaidTransactionFeesIncludingTax"
+              : walletQuery.data?.restaurantTransactionFeesTaxIncluded === false
+                ? "restaurantPaidTransactionFeesExcludingTax"
+                : "restaurantPaidTransactionFees",
           )}
+          value={formatMoney(walletQuery.data?.restaurantTransactionFeeAmount, currency)}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={auditT("monthlyFeeOutstanding")}
-          value={formatMoney(
-            walletQuery.data?.monthlyFeeOutstandingAmount,
-            currency,
-          )}
+          label={auditT("totalDeductions")}
+          value={formatMoney(walletQuery.data?.totalDeductionsAmount, currency)}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={auditT("restaurantPaidTransactionFees")}
-          value={formatMoney(
-            walletQuery.data?.restaurantTransactionFeeAmount,
-            currency,
-          )}
+          label={auditT("currentNet")}
+          value={formatMoney(walletQuery.data?.currentNetAmount, currency)}
         />
         <SummaryCard
           icon={<Banknote className="size-4" />}
-          label={auditT("vatPercentage", {
-            percentage: walletQuery.data?.vatPercentage ?? 0,
-          })}
-          value={formatMoney(walletQuery.data?.vatAmount, currency)}
+          label={auditT("reconciliationDifference")}
+          value={formatMoney(walletQuery.data?.reconciliationDifferenceAmount, currency)}
         />
         <SummaryCard
           icon={<Wallet className="size-4" />}
@@ -387,6 +399,19 @@ export function RestaurantPayoutPanel({
       </div>
     </Card>
   );
+}
+
+function formatPayoutPeriodDate(
+  value: string | null,
+  locale: string,
+  fallback: string,
+) {
+  if (!value) return fallback;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
 }
 
 function SummaryCard({

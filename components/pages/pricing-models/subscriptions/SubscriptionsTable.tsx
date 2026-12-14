@@ -184,6 +184,8 @@ export function SubscriptionsTable({
             {!loading &&
               subscriptions.map((item) => {
                 const plan = item.packagePlan;
+                const billingCycle = item.billingCycle || plan?.billingInterval;
+                const nextInvoiceAt = item.nextInvoiceAt || item.nextBillingAt;
                 const paymentStatus = item.paymentStatus || "N/A";
                 const subscriptionStatus = item.status || "N/A";
                 return (
@@ -229,11 +231,11 @@ export function SubscriptionsTable({
                               pricingModel("display.custom")}
                           </p>
                           <p className="text-xs text-gray">
-                            {plan?.billingInterval &&
-                            billingIntervalLabelKeys[plan.billingInterval]
+                            {pricingModel("subscriptions.billingCycle")}: {billingCycle &&
+                            billingIntervalLabelKeys[billingCycle]
                               ? pricingModel(
                                   billingIntervalLabelKeys[
-                                    plan.billingInterval
+                                    billingCycle
                                   ]
                                 )
                               : pricingModel("subscriptions.intervalNotSet")}
@@ -265,9 +267,9 @@ export function SubscriptionsTable({
                             </span>
                           </p>
                           <p className="mt-1 text-xs text-gray">
-                            {pricingModel("subscriptions.next")}{" "}
+                            {pricingModel("subscriptions.nextInvoice")}{" "}
                             <span className="font-semibold text-dark">
-                              {formatDate(item.nextBillingAt) ||
+                              {formatDate(nextInvoiceAt) ||
                                 pricingModel("subscriptions.notSet")}
                             </span>
                           </p>
