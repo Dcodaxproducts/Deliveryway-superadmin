@@ -87,6 +87,6 @@ test("manual invoice panel keeps mobile tables scrollable and labels email input
   assert.match(panel, /htmlFor="restaurant-invoice-email"/);
   assert.match(panel, /id="restaurant-invoice-email"/);
   assert.equal(panel.match(/overflow-x-auto/g)?.length, 2);
-  assert.match(panel, /min-w-\[620px\]/);
+  assert.match(panel, /min-w-\[760px\]/);
   assert.match(panel, /min-w-\[700px\]/);
 });

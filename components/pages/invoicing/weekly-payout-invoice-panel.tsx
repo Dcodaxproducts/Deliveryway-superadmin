@@ -538,10 +538,17 @@ function PayoutPreview({
   const invoicing = useTranslations("invoicing");
   const visibleLineItems = invoice.lineItems?.slice(0, 6) ?? [];
   const monthlyBilling = invoice.monthlyBilling?.months ?? [];
+  const transactionFeeLabel = invoice.totals
+    ?.restaurantTransactionFeesTaxIncluded
+    ? invoicing("restaurantTransactionFeesTaxIncluded")
+    : invoicing("restaurantTransactionFeesTaxExcluded");
+  const serviceFeeLabel = invoice.totals?.serviceFeeTaxIncluded
+    ? invoicing("serviceFeeTaxIncluded")
+    : invoicing("serviceFeeTaxExcluded");
 
   return (
     <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-4">
         <PayoutMetric
           label={invoicing("ordersCount")}
           value={String(numberValue(invoice.totals?.ordersCount))}
@@ -551,32 +558,47 @@ function PayoutPreview({
           value={formatMoney(invoice.totals?.grossAmount, currency)}
         />
         <PayoutMetric
-          label={invoicing("platformCommission")}
+          label={invoicing("commissionAccruedSeparately")}
           value={formatMoney(
             invoice.totals?.platformCommissionAmount,
             currency,
           )}
         />
         <PayoutMetric
-          label={invoicing("monthlyFeeDeducted")}
+          label={transactionFeeLabel}
           value={formatMoney(
-            invoice.totals?.monthlyFeeDeductedAmount,
+            invoice.totals?.restaurantTransactionFeeAmount,
             currency,
           )}
         />
         <PayoutMetric
-          label={invoicing("monthlyFeeOutstanding")}
-          value={formatMoney(
-            invoice.totals?.monthlyFeeOutstandingAmount,
-            currency,
-          )}
+          label={serviceFeeLabel}
+          value={formatMoney(invoice.totals?.serviceFeeAmount, currency)}
+        />
+        <PayoutMetric
+          label={invoicing("previousPayoutsDeducted")}
+          value={formatMoney(invoice.totals?.previousPayoutAmount, currency)}
+        />
+        <PayoutMetric
+          label={invoicing("totalPayoutDeductions")}
+          value={formatMoney(invoice.totals?.totalDeductionsAmount, currency)}
         />
         <PayoutMetric
           label={invoicing("netRestaurantPayout")}
           value={formatMoney(invoice.totals?.restaurantPayoutAmount, currency)}
           emphasis
         />
+        <PayoutMetric
+          label={invoicing("reconciliationDifference")}
+          value={formatMoney(
+            invoice.totals?.reconciliationDifferenceAmount,
+            currency,
+          )}
+        />
       </div>
+      <p className="mt-3 text-xs leading-5 text-gray-600">
+        {invoicing("payoutReconciliationHelp")}
+      </p>
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <PayoutMetric
@@ -598,7 +620,7 @@ function PayoutPreview({
           <div className="grid min-w-[700px] grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
             <span>{invoicing("billingMonth")}</span>
             <span className="text-right">
-              {invoicing("commissionThisMonth")}
+              {invoicing("commissionAccruedThisMonth")}
             </span>
             <span className="text-right">
               {invoicing("commissionRemaining")}
@@ -636,10 +658,13 @@ function PayoutPreview({
       ) : null}
 
       <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
-        <div className="grid min-w-[620px] grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
+        <div className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_120px_150px_140px_140px] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
           <span>{invoicing("orderId")}</span>
           <span className="text-right">{invoicing("gross")}</span>
-          <span className="text-right">{invoicing("commission")}</span>
+          <span className="text-right">{transactionFeeLabel}</span>
+          <span className="text-right">
+            {invoicing("totalPayoutDeductions")}
+          </span>
           <span className="text-right">{invoicing("payout")}</span>
         </div>
 
@@ -647,7 +672,7 @@ function PayoutPreview({
           visibleLineItems.map((item, index) => (
             <div
               key={`${item.orderId || "order"}-${index}`}
-              className="grid min-w-[620px] grid-cols-[minmax(0,1fr)_120px_140px_140px] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
+              className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_120px_150px_140px_140px] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
             >
               <span className="truncate font-medium text-gray-900">
                 {item.orderId || "-"}
@@ -656,7 +681,10 @@ function PayoutPreview({
                 {formatMoney(item.grossAmount, currency)}
               </span>
               <span className="text-right text-gray-600">
-                {formatMoney(item.platformCommissionAmount, currency)}
+                {formatMoney(item.transactionFeeAmount, currency)}
+              </span>
+              <span className="text-right text-gray-600">
+                {formatMoney(item.totalDeductionsAmount, currency)}
               </span>
               <span className="text-right font-semibold text-green">
                 {formatMoney(item.restaurantPayoutAmount, currency)}

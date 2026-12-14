@@ -16,6 +16,7 @@ import {
   generateManualRestaurantInvoice,
   previewManualRestaurantInvoice,
 } from "@/services/manualRestaurantInvoices";
+import { formatMoney } from "@/lib/currency";
 import { WeeklyPayoutInvoicePanel } from "./weekly-payout-invoice-panel";
 
 const push = vi.fn();
@@ -46,6 +47,22 @@ vi.mock("next-intl", () => ({
       manualGenerationSuccess:
         "Generated " + String(values?.invoiceNumber ?? ""),
       viewInvoiceHistory: "View invoice history",
+      ordersCount: "Orders Count",
+      grossPaidOrders: "Gross Paid Orders",
+      commissionAccruedSeparately:
+        "Commission accrued this payout (billed separately)",
+      restaurantTransactionFeesTaxIncluded:
+        "Restaurant-paid transaction fees (tax included)",
+      restaurantTransactionFeesTaxExcluded:
+        "Restaurant-paid transaction fees (tax excluded)",
+      serviceFeeTaxIncluded: "Service fee deducted (tax included)",
+      serviceFeeTaxExcluded: "Service fee deducted (tax excluded)",
+      previousPayoutsDeducted: "Previous payouts deducted",
+      totalPayoutDeductions: "Total payout deductions",
+      netRestaurantPayout: "Net Restaurant Payout",
+      reconciliationDifference: "Reconciliation difference",
+      payoutReconciliationHelp:
+        "Platform-collected funds minus the displayed deductions equals the net restaurant payout. Commission is billed separately and is not subtracted here.",
     };
     return labels[key] ?? key;
   },
@@ -162,7 +179,9 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
   it("keeps generated history reachable from the workflow", () => {
     renderPanel();
     expect(
-      screen.getByRole("link", { name: "View invoice history" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "View invoice history" })
+        .getAttribute("href"),
     ).toBe("/invoicing/generated-history");
   });
 
@@ -174,6 +193,84 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
       expect.anything(),
     );
   });
+
+  it.each([
+    {
+      grossAmount: 23.7,
+      commissionAmount: 0.22,
+      transactionFeeAmount: 0.95,
+      netAmount: 22.75,
+    },
+    {
+      grossAmount: 49.7,
+      commissionAmount: 6.16,
+      transactionFeeAmount: 1.99,
+      netAmount: 47.71,
+    },
+  ])(
+    "visibly reconciles American Corner $grossAmount to $netAmount",
+    async ({
+      grossAmount,
+      commissionAmount,
+      transactionFeeAmount,
+      netAmount,
+    }) => {
+      vi.mocked(previewManualRestaurantInvoice).mockResolvedValue({
+        data: {
+          invoiceNumber: "PREVIEW-AMERICAN-CORNER",
+          totals: {
+            ordersCount: 1,
+            grossAmount,
+            platformCommissionAmount: commissionAmount,
+            platformCommissionDeductedAmount: 0,
+            platformCommissionTreatment: "BILLED_SEPARATELY_NOT_DEDUCTED",
+            restaurantTransactionFeeAmount: transactionFeeAmount,
+            restaurantTransactionFeesTaxIncluded: true,
+            serviceFeeAmount: 0,
+            serviceFeeTaxIncluded: true,
+            previousPayoutAmount: 0,
+            totalDeductionsAmount: transactionFeeAmount,
+            restaurantPayoutAmount: netAmount,
+            reconciliationDifferenceAmount: 0,
+            currency: "EUR",
+          },
+          lineItems: [
+            {
+              orderId: "american-corner-order",
+              grossAmount,
+              transactionFeeAmount,
+              totalDeductionsAmount: transactionFeeAmount,
+              restaurantPayoutAmount: netAmount,
+            },
+          ],
+        },
+      });
+
+      renderPanel();
+      await selectRestaurantAndPreview();
+
+      expect(
+        screen.getByText("Commission accrued this payout (billed separately)"),
+      ).toBeTruthy();
+      expect(
+        screen.getAllByText("Restaurant-paid transaction fees (tax included)"),
+      ).toHaveLength(2);
+      expect(
+        screen.getByText(
+          "Platform-collected funds minus the displayed deductions equals the net restaurant payout. Commission is billed separately and is not subtracted here.",
+        ),
+      ).toBeTruthy();
+      expect(screen.getAllByText(formatMoney(grossAmount))).not.toHaveLength(0);
+      expect(
+        screen.getAllByText(formatMoney(commissionAmount)),
+      ).not.toHaveLength(0);
+      expect(
+        screen.getAllByText(formatMoney(transactionFeeAmount)),
+      ).not.toHaveLength(0);
+      expect(screen.getAllByText(formatMoney(netAmount))).not.toHaveLength(0);
+      expect(screen.getAllByText("€0.00")).not.toHaveLength(0);
+    },
+  );
 
   it("generates once, invalidates history, and navigates after success", async () => {
     let resolveGeneration: (value: typeof generated) => void = () => undefined;

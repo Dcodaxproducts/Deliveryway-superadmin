@@ -382,6 +382,12 @@ export type WeeklyPayoutInvoiceLineItem = {
   orderId?: string | null;
   grossAmount?: string | number | null;
   platformCommissionAmount?: string | number | null;
+  transactionFeeAmount?: string | number | null;
+  previousPayoutAmount?: string | number | null;
+  monthlyFeeAmount?: string | number | null;
+  monthlyFeeVatAmount?: string | number | null;
+  totalDeductionsAmount?: string | number | null;
+  reconciliationDifferenceAmount?: string | number | null;
   restaurantPayoutAmount?: string | number | null;
 };
 
@@ -422,10 +428,21 @@ export type WeeklyPayoutInvoice = {
   totals?: {
     ordersCount?: string | number | null;
     grossAmount?: string | number | null;
+    platformCollectedAmount?: string | number | null;
     platformCommissionAmount?: string | number | null;
+    platformCommissionDeductedAmount?: string | number | null;
+    platformCommissionTreatment?:
+      "BILLED_SEPARATELY_NOT_DEDUCTED" | string | null;
+    restaurantTransactionFeeAmount?: string | number | null;
+    restaurantTransactionFeesTaxIncluded?: boolean | null;
+    serviceFeeAmount?: string | number | null;
+    serviceFeeTaxIncluded?: boolean | null;
+    previousPayoutAmount?: string | number | null;
+    totalDeductionsAmount?: string | number | null;
     monthlyFeeDeductedAmount?: string | number | null;
     monthlyFeeOutstandingAmount?: string | number | null;
     restaurantPayoutAmount?: string | number | null;
+    reconciliationDifferenceAmount?: string | number | null;
     currency?: string | null;
   } | null;
 };
