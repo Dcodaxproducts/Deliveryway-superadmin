@@ -14,6 +14,10 @@ export type RestaurantWallet = {
   restaurantTransactionFeeAmount: number | null;
   restaurantTransactionFeesTaxIncluded: boolean | null;
   billingMonth: string | null;
+  payoutPeriod: {
+    from: string | null;
+    to: string | null;
+  } | null;
   totalDeductionsAmount: number | null;
   currentNetAmount: number | null;
   reconciliationDifferenceAmount: number | null;
@@ -79,6 +83,7 @@ const firstArray = (...values: unknown[]) => {
 export const normalizeWallet = (response: unknown): RestaurantWallet => {
   const data = getRecord(unwrapData(response));
   const wallet = firstRecord(data.wallet, data.account, data);
+  const payoutPeriod = getRecord(wallet.payoutPeriod ?? wallet.billingPeriod);
 
   return {
     type: getString(wallet.type, "RESTAURANT_WALLET"),
@@ -106,6 +111,12 @@ export const normalizeWallet = (response: unknown): RestaurantWallet => {
         ? wallet.restaurantTransactionFeesTaxIncluded
         : null,
     billingMonth: getString(wallet.billingMonth),
+    payoutPeriod: Object.keys(payoutPeriod).length
+      ? {
+          from: getString(payoutPeriod.from),
+          to: getString(payoutPeriod.to),
+        }
+      : null,
     totalDeductionsAmount: getNumber(wallet.totalDeductionsAmount),
     currentNetAmount: getNumber(
       wallet.currentNetAmount ?? wallet.currentPeriodNetContributionAmount,

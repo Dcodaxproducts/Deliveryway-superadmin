@@ -11,7 +11,11 @@ describe("restaurant wallet contract", () => {
           serviceFeeAmount: "117.81",
           serviceFeeTaxIncluded: true,
           restaurantTransactionFeeAmount: "160.05",
-          restaurantTransactionFeesTaxIncluded: false,
+          restaurantTransactionFeesTaxIncluded: true,
+          payoutPeriod: {
+            from: "2026-11-01T00:00:00.000Z",
+            to: "2026-12-01T00:00:00.000Z",
+          },
           totalDeductionsAmount: "277.86",
           currentNetAmount: "3781.14",
           reconciliationDifferenceAmount: "0",
@@ -26,12 +30,27 @@ describe("restaurant wallet contract", () => {
       serviceFeeAmount: 117.81,
       serviceFeeTaxIncluded: true,
       restaurantTransactionFeeAmount: 160.05,
-      restaurantTransactionFeesTaxIncluded: false,
+      restaurantTransactionFeesTaxIncluded: true,
+      payoutPeriod: {
+        from: "2026-11-01T00:00:00.000Z",
+        to: "2026-12-01T00:00:00.000Z",
+      },
       totalDeductionsAmount: 277.86,
       currentNetAmount: 3781.14,
       reconciliationDifferenceAmount: 0,
       availablePayoutBalance: 3781.14,
       currency: "EUR",
+    });
+  });
+
+  it("accepts the deprecated billing-period alias without changing terminology", () => {
+    const wallet = normalizeWallet({
+      billingPeriod: { from: "2026-10-01", to: "2026-11-01" },
+    });
+
+    expect(wallet.payoutPeriod).toEqual({
+      from: "2026-10-01",
+      to: "2026-11-01",
     });
   });
 });

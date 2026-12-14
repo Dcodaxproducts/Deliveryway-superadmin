@@ -18,6 +18,7 @@ const request = {
 };
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string, values?: Record<string, unknown>) => {
     if (key === "paginationPage") return `Page ${values?.page} of ${values?.total}`;
     if (key === "previous") return "Previous";
@@ -38,10 +39,14 @@ vi.mock("@/hooks/usePayoutRequests", () => ({
       serviceFeeAmount: 117.81,
       serviceFeeTaxIncluded: true,
       restaurantTransactionFeeAmount: 160.05,
-      restaurantTransactionFeesTaxIncluded: false,
+      restaurantTransactionFeesTaxIncluded: true,
       totalDeductionsAmount: 277.86,
       currentNetAmount: 3781.14,
       reconciliationDifferenceAmount: 0,
+      payoutPeriod: {
+        from: "2026-11-01T12:00:00.000Z",
+        to: "2026-12-01T12:00:00.000Z",
+      },
     },
     isLoading: false,
     isFetching: false,
@@ -125,13 +130,14 @@ describe("RestaurantPayoutPanel pagination", () => {
     expect(screen.getByText("serviceFeeIncludingVat")).toBeTruthy();
     expect(screen.getByText("117.81 EUR")).toBeTruthy();
     expect(
-      screen.getByText("restaurantPaidTransactionFeesExcludingTax"),
+      screen.getByText("restaurantPaidTransactionFeesIncludingTax"),
     ).toBeTruthy();
     expect(screen.getByText("160.05 EUR")).toBeTruthy();
     expect(screen.getByText("totalDeductions")).toBeTruthy();
     expect(screen.getByText("277.86 EUR")).toBeTruthy();
     expect(screen.getByText("currentNet")).toBeTruthy();
     expect(screen.getByText("3781.14 EUR")).toBeTruthy();
+    expect(screen.getByText("currentPayoutPeriod")).toBeTruthy();
     expect(screen.queryByText("vatPercentage")).toBeNull();
   });
 });
