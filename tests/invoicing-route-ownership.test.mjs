@@ -79,14 +79,16 @@ test("weekly payout navigation and page labels are localized in English and Germ
   }
 });
 
-test("manual invoice panel keeps mobile tables scrollable and labels email input", async () => {
+test("manual invoice panel keeps its billing table responsive and omits order history", async () => {
   const panel = await readSource(
     "components/pages/invoicing/weekly-payout-invoice-panel.tsx",
   );
 
   assert.match(panel, /htmlFor="restaurant-invoice-email"/);
   assert.match(panel, /id="restaurant-invoice-email"/);
-  assert.equal(panel.match(/overflow-x-auto/g)?.length, 2);
-  assert.match(panel, /min-w-\[760px\]/);
+  assert.equal(panel.match(/overflow-x-auto/g)?.length, 1);
+  assert.doesNotMatch(panel, /min-w-\[760px\]/);
   assert.match(panel, /min-w-\[700px\]/);
+  assert.match(panel, /serviceFeeDeductedAmount/);
+  assert.doesNotMatch(panel, /visibleLineItems/);
 });

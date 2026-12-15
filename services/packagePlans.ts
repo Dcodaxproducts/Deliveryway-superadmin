@@ -410,6 +410,7 @@ export type WeeklyPayoutInvoice = {
   invoiceNumber?: string | null;
   restaurant?: {
     id?: string;
+    displayNumber?: number | string | null;
     name?: string | null;
     billingEmail?: string | null;
   } | null;
@@ -435,7 +436,9 @@ export type WeeklyPayoutInvoice = {
       "BILLED_SEPARATELY_NOT_DEDUCTED" | string | null;
     restaurantTransactionFeeAmount?: string | number | null;
     restaurantTransactionFeesTaxIncluded?: boolean | null;
+    /** @deprecated Display the API's canonical serviceFeeDeductedAmount. */
     serviceFeeAmount?: string | number | null;
+    serviceFeeDeductedAmount?: string | number | null;
     serviceFeeTaxIncluded?: boolean | null;
     previousPayoutAmount?: string | number | null;
     totalDeductionsAmount?: string | number | null;

@@ -38,10 +38,17 @@ import {
 
 type RestaurantOption = {
   id: string;
+  displayNumber?: number | string | null;
   name?: string | null;
   email?: string | null;
   billingEmail?: string | null;
   restaurantName?: string | null;
+};
+
+const formatShopId = (displayNumber?: number | string | null) => {
+  const normalized = String(displayNumber ?? "").trim();
+
+  return /^\d+$/.test(normalized) ? `#${normalized}` : null;
 };
 
 const formatInputDate = (date: Date) => {
@@ -111,7 +118,8 @@ const getRestaurantLabel = (restaurant: RestaurantOption) => {
     restaurant.restaurantName ||
     restaurant.billingEmail ||
     restaurant.email ||
-    restaurant.id
+    formatShopId(restaurant.displayNumber) ||
+    "-"
   );
 };
 
@@ -314,9 +322,14 @@ export function WeeklyPayoutInvoicePanel() {
                     {getRestaurantLabel(restaurant)}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-gray-400">
-                    {restaurant.billingEmail ||
-                      restaurant.email ||
-                      restaurant.id}
+                    {[
+                      formatShopId(restaurant.displayNumber)
+                        ? `${invoicing("shopId")} ${formatShopId(restaurant.displayNumber)}`
+                        : null,
+                      restaurant.billingEmail || restaurant.email,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "-"}
                   </p>
                 </div>
               )}
@@ -523,7 +536,13 @@ export function WeeklyPayoutInvoicePanel() {
         </div>
       </div>
 
-      {invoice ? <PayoutPreview invoice={invoice} currency={currency} /> : null}
+      {invoice ? (
+        <PayoutPreview
+          invoice={invoice}
+          currency={currency}
+          selectedRestaurant={selectedRestaurant}
+        />
+      ) : null}
     </section>
   );
 }
@@ -531,13 +550,17 @@ export function WeeklyPayoutInvoicePanel() {
 function PayoutPreview({
   invoice,
   currency,
+  selectedRestaurant,
 }: {
   invoice: WeeklyPayoutInvoice;
   currency: string;
+  selectedRestaurant: RestaurantOption | null;
 }) {
   const invoicing = useTranslations("invoicing");
-  const visibleLineItems = invoice.lineItems?.slice(0, 6) ?? [];
   const monthlyBilling = invoice.monthlyBilling?.months ?? [];
+  const shopId = formatShopId(
+    invoice.restaurant?.displayNumber ?? selectedRestaurant?.displayNumber,
+  );
   const transactionFeeLabel = invoice.totals
     ?.restaurantTransactionFeesTaxIncluded
     ? invoicing("restaurantTransactionFeesTaxIncluded")
@@ -547,15 +570,34 @@ function PayoutPreview({
     : invoicing("serviceFeeTaxExcluded");
 
   return (
-    <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-4">
+    <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+      <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h4 className="text-base font-semibold text-gray-950">
+            {invoicing("payoutSummary")}
+          </h4>
+          <p className="mt-1 text-xs leading-5 text-gray-600">
+            {invoicing("payoutSummaryDescription")}
+          </p>
+        </div>
+        {shopId ? (
+          <p className="shrink-0 text-sm font-semibold tabular-nums text-gray-700">
+            {invoicing("shopId")} {shopId}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <PayoutMetric
           label={invoicing("ordersCount")}
           value={String(numberValue(invoice.totals?.ordersCount))}
         />
         <PayoutMetric
-          label={invoicing("grossPaidOrders")}
-          value={formatMoney(invoice.totals?.grossAmount, currency)}
+          label={invoicing("platformCollectedAmount")}
+          value={formatMoney(
+            invoice.totals?.platformCollectedAmount,
+            currency,
+          )}
         />
         <PayoutMetric
           label={invoicing("commissionAccruedSeparately")}
@@ -573,7 +615,10 @@ function PayoutPreview({
         />
         <PayoutMetric
           label={serviceFeeLabel}
-          value={formatMoney(invoice.totals?.serviceFeeAmount, currency)}
+          value={formatMoney(
+            invoice.totals?.serviceFeeDeductedAmount,
+            currency,
+          )}
         />
         <PayoutMetric
           label={invoicing("previousPayoutsDeducted")}
@@ -657,46 +702,6 @@ function PayoutPreview({
         </div>
       ) : null}
 
-      <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
-        <div className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_120px_150px_140px_140px] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
-          <span>{invoicing("orderId")}</span>
-          <span className="text-right">{invoicing("gross")}</span>
-          <span className="text-right">{transactionFeeLabel}</span>
-          <span className="text-right">
-            {invoicing("totalPayoutDeductions")}
-          </span>
-          <span className="text-right">{invoicing("payout")}</span>
-        </div>
-
-        {visibleLineItems.length > 0 ? (
-          visibleLineItems.map((item, index) => (
-            <div
-              key={`${item.orderId || "order"}-${index}`}
-              className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_120px_150px_140px_140px] gap-3 border-b border-gray-50 px-4 py-3 text-sm last:border-b-0"
-            >
-              <span className="truncate font-medium text-gray-900">
-                {item.orderId || "-"}
-              </span>
-              <span className="text-right text-gray-600">
-                {formatMoney(item.grossAmount, currency)}
-              </span>
-              <span className="text-right text-gray-600">
-                {formatMoney(item.transactionFeeAmount, currency)}
-              </span>
-              <span className="text-right text-gray-600">
-                {formatMoney(item.totalDeductionsAmount, currency)}
-              </span>
-              <span className="text-right font-semibold text-green">
-                {formatMoney(item.restaurantPayoutAmount, currency)}
-              </span>
-            </div>
-          ))
-        ) : (
-          <div className="px-4 py-8 text-center text-sm text-gray-400">
-            {invoicing("noPayoutLineItems")}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -712,9 +717,11 @@ function PayoutMetric({
 }) {
   return (
     <div className="rounded-2xl bg-white p-4">
-      <p className="text-xs font-semibold uppercase text-gray-400">{label}</p>
+      <p className="text-xs font-semibold uppercase leading-5 text-gray-500">
+        {label}
+      </p>
       <p
-        className={`mt-2 truncate text-sm font-bold ${
+        className={`mt-2 break-words text-base font-bold tabular-nums ${
           emphasis ? "text-green" : "text-gray-950"
         }`}
       >

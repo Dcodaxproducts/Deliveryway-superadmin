@@ -48,6 +48,10 @@ vi.mock("next-intl", () => ({
         "Generated " + String(values?.invoiceNumber ?? ""),
       viewInvoiceHistory: "View invoice history",
       ordersCount: "Orders Count",
+      payoutSummary: "Payout summary",
+      payoutSummaryDescription: "Server-calculated settlement values.",
+      shopId: "Shop ID",
+      platformCollectedAmount: "Platform-collected amount",
       grossPaidOrders: "Gross Paid Orders",
       commissionAccruedSeparately:
         "Commission accrued this payout (billed separately)",
@@ -62,7 +66,7 @@ vi.mock("next-intl", () => ({
       netRestaurantPayout: "Net Restaurant Payout",
       reconciliationDifference: "Reconciliation difference",
       payoutReconciliationHelp:
-        "Platform-collected funds minus the displayed deductions equals the net restaurant payout. Commission is billed separately and is not subtracted here.",
+        "The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero. Commission is billed separately and is not deducted here.",
     };
     return labels[key] ?? key;
   },
@@ -76,11 +80,21 @@ vi.mock("@/components/ui/AsyncSelect", () => ({
   default: ({
     onChange,
   }: {
-    onChange: (value: { id: string; name: string }) => void;
+    onChange: (value: {
+      id: string;
+      name: string;
+      displayNumber: number;
+    }) => void;
   }) => (
     <button
       type="button"
-      onClick={() => onChange({ id: "restaurant-1", name: "Bäckerei Berlin" })}
+      onClick={() =>
+        onChange({
+          id: "restaurant-internal-cuid",
+          name: "Bäckerei Berlin",
+          displayNumber: 128,
+        })
+      }
     >
       {SELECT_TEST_RESTAURANT}
     </button>
@@ -189,7 +203,10 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
     renderPanel();
     await selectRestaurantAndPreview("en");
     expect(previewManualRestaurantInvoice).toHaveBeenCalledWith(
-      expect.objectContaining({ restaurantId: "restaurant-1", locale: "en" }),
+      expect.objectContaining({
+        restaurantId: "restaurant-internal-cuid",
+        locale: "en",
+      }),
       expect.anything(),
     );
   });
@@ -221,12 +238,14 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
           totals: {
             ordersCount: 1,
             grossAmount,
+            platformCollectedAmount: grossAmount,
             platformCommissionAmount: commissionAmount,
             platformCommissionDeductedAmount: 0,
             platformCommissionTreatment: "BILLED_SEPARATELY_NOT_DEDUCTED",
             restaurantTransactionFeeAmount: transactionFeeAmount,
             restaurantTransactionFeesTaxIncluded: true,
-            serviceFeeAmount: 0,
+            serviceFeeAmount: 999,
+            serviceFeeDeductedAmount: 0,
             serviceFeeTaxIncluded: true,
             previousPayoutAmount: 0,
             totalDeductionsAmount: transactionFeeAmount,
@@ -254,10 +273,10 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
       ).toBeTruthy();
       expect(
         screen.getAllByText("Restaurant-paid transaction fees (tax included)"),
-      ).toHaveLength(2);
+      ).toHaveLength(1);
       expect(
         screen.getByText(
-          "Platform-collected funds minus the displayed deductions equals the net restaurant payout. Commission is billed separately and is not subtracted here.",
+          "The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero. Commission is billed separately and is not deducted here.",
         ),
       ).toBeTruthy();
       expect(screen.getAllByText(formatMoney(grossAmount))).not.toHaveLength(0);
@@ -269,6 +288,11 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
       ).not.toHaveLength(0);
       expect(screen.getAllByText(formatMoney(netAmount))).not.toHaveLength(0);
       expect(screen.getAllByText("€0.00")).not.toHaveLength(0);
+      expect(screen.queryByText("€999.00")).toBeNull();
+      expect(screen.getByText("Shop ID #128")).toBeTruthy();
+      expect(screen.queryByText("restaurant-internal-cuid")).toBeNull();
+      expect(screen.queryByText("american-corner-order")).toBeNull();
+      expect(screen.queryByText("Order ID")).toBeNull();
     },
   );
 
