@@ -31,6 +31,7 @@ import {
   useRecreateGeneratedInvoice,
   useResendGeneratedInvoice,
 } from "@/hooks/useGeneratedInvoices";
+import { formatPeriodDate } from "@/lib/calendar-date";
 import { formatMoney } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { getRestaurants } from "@/services/restaurant";
@@ -591,8 +592,15 @@ export function GeneratedInvoicesHistoryTab() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {formatDate(getPeriodStart(invoice), locale)} —{" "}
-                        {formatDate(getPeriodEnd(invoice), locale)}
+                        {formatPeriodDate(
+                          getPeriodStart(invoice) ?? "",
+                          locale,
+                        ) ?? "-"}{" — "}{
+                          formatPeriodDate(
+                            getPeriodEnd(invoice) ?? "",
+                            locale,
+                          ) ?? "-"
+                        }
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-semibold text-dark">

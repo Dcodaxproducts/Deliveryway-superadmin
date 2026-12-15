@@ -431,6 +431,40 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
     },
   );
 
+  it.each([
+    ["2026-08-01", "2026-12-31", "2027-01-01T00:00:00.000Z"],
+    ["2026-12-01", "2026-12-31", "2027-01-01T00:00:00.000Z"],
+    ["2026-12-31", "2026-12-31", "2027-01-01T00:00:00.000Z"],
+    ["2024-02-29", "2024-02-29", "2024-03-01T00:00:00.000Z"],
+  ])(
+    "previews the calendar range %s through %s as canonical API instants",
+    async (from, to, expectedExclusiveTo) => {
+      renderPanel();
+      fireEvent.click(
+        screen.getByRole("button", { name: SELECT_TEST_RESTAURANT }),
+      );
+      fireEvent.change(screen.getByLabelText("From"), {
+        target: { value: from },
+      });
+      fireEvent.change(screen.getByLabelText("To"), {
+        target: { value: to },
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: "Preview invoice" }),
+      );
+
+      await waitFor(() =>
+        expect(previewManualRestaurantInvoice).toHaveBeenCalledWith(
+          expect.objectContaining({
+            fromDate: `${from}T00:00:00.000Z`,
+            toDate: expectedExclusiveTo,
+          }),
+          expect.anything(),
+        ),
+      );
+      expect(screen.queryByText("Validation error")).toBeNull();
+    },
+  );
   it("validates an inverted period without calling preview", async () => {
     renderPanel();
     fireEvent.click(

@@ -27,6 +27,12 @@ import type {
 } from "@/services/packagePlans";
 import { useGlobalCurrency } from "@/hooks/useGlobalCurrency";
 import { formatMoney } from "@/lib/currency";
+import {
+  calendarDateToNextUtcIso,
+  calendarDateToUtcIso,
+  compareCalendarDates,
+  normalizeCalendarDateInput,
+} from "@/lib/calendar-date";
 import { generatedInvoiceKeys } from "@/hooks/useGeneratedInvoices";
 import {
   classifyManualInvoiceError,
@@ -68,20 +74,6 @@ const getDefaultRange = () => {
     fromDate: formatInputDate(fromDate),
     toDate: formatInputDate(toDate),
   };
-};
-
-const toStartOfDayIso = (value: string) => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
-};
-
-const toNextDayStartIso = (value: string) => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) return "";
-
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString();
 };
 
 const numberValue = (value?: string | number | null) => {
@@ -181,7 +173,8 @@ export function WeeklyPayoutInvoicePanel() {
   const sendInvoiceEmail = useSendWeeklyPayoutInvoiceEmail();
 
   const currency = globalCurrency;
-  const hasValidPeriod = Boolean(fromDate && toDate && fromDate <= toDate);
+  const periodComparison = compareCalendarDates(fromDate, toDate);
+  const hasValidPeriod = periodComparison !== null && periodComparison <= 0;
   const canSubmit = Boolean(restaurantId && fromDate && toDate);
 
   const resetPreview = () => {
@@ -208,8 +201,8 @@ export function WeeklyPayoutInvoicePanel() {
   );
 
   const buildParams = (): WeeklyPayoutInvoiceParams | null => {
-    const fromDateIso = toStartOfDayIso(fromDate);
-    const toDateIso = toNextDayStartIso(toDate);
+    const fromDateIso = calendarDateToUtcIso(fromDate);
+    const toDateIso = calendarDateToNextUtcIso(toDate);
 
     if (!restaurantId || !fromDateIso || !toDateIso) return null;
 
@@ -348,7 +341,12 @@ export function WeeklyPayoutInvoicePanel() {
               type="date"
               value={fromDate}
               onChange={(event) => {
-                setFromDate(event.target.value);
+                setFromDate(
+                  normalizeCalendarDateInput(
+                    event.currentTarget.value,
+                    event.currentTarget.valueAsDate,
+                  ) ?? event.currentTarget.value,
+                );
                 resetPreview();
               }}
               className="h-11 rounded-xl bg-white"
@@ -367,7 +365,12 @@ export function WeeklyPayoutInvoicePanel() {
               type="date"
               value={toDate}
               onChange={(event) => {
-                setToDate(event.target.value);
+                setToDate(
+                  normalizeCalendarDateInput(
+                    event.currentTarget.value,
+                    event.currentTarget.valueAsDate,
+                  ) ?? event.currentTarget.value,
+                );
                 resetPreview();
               }}
               className="h-11 rounded-xl bg-white"
