@@ -1311,6 +1311,7 @@
     "platformCommission": "Plattformprovision",
     "commissionAccruedSeparately": "In dieser Auszahlung angefallene Provision (separat abgerechnet)",
     "commissionAccruedThisMonth": "Diesen Monat angefallene Provision (separat abgerechnet)",
+    "serviceFeeAccruedDeductedThisMonth": "Diesen Monat angefallene/abgezogene Servicegebühr",
     "restaurantTransactionFeesTaxIncluded": "Vom Restaurant getragene Transaktionsgebühren (inkl. Steuern)",
     "restaurantTransactionFeesTaxExcluded": "Vom Restaurant getragene Transaktionsgebühren (zzgl. Steuern)",
     "serviceFeeTaxIncluded": "Abgezogene Servicegebühr (inkl. Steuern)",

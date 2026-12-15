@@ -1311,6 +1311,7 @@
     "platformCommission": "Platform Commission",
     "commissionAccruedSeparately": "Commission accrued this payout (billed separately)",
     "commissionAccruedThisMonth": "Commission accrued this month (billed separately)",
+    "serviceFeeAccruedDeductedThisMonth": "Service fee accrued/deducted this month",
     "restaurantTransactionFeesTaxIncluded": "Restaurant-paid transaction fees (tax included)",
     "restaurantTransactionFeesTaxExcluded": "Restaurant-paid transaction fees (tax excluded)",
     "serviceFeeTaxIncluded": "Service fee deducted (tax included)",

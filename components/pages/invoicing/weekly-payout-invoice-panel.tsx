@@ -581,6 +581,11 @@ function PayoutPreview({
     : isCommissionBilledSeparately
       ? "payoutReconciliationHelpBilledSeparately"
       : "payoutReconciliationHelp";
+  const monthlyCommissionLabel = isCommissionDeductedAsServiceFee
+    ? invoicing("serviceFeeAccruedDeductedThisMonth")
+    : isCommissionBilledSeparately
+      ? invoicing("commissionAccruedThisMonth")
+      : invoicing("commissionThisMonth");
 
   return (
     <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
@@ -676,9 +681,7 @@ function PayoutPreview({
         <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
           <div className="grid min-w-[700px] grid-cols-[100px_repeat(4,minmax(120px,1fr))] gap-3 border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase text-gray-400">
             <span>{invoicing("billingMonth")}</span>
-            <span className="text-right">
-              {invoicing("commissionAccruedThisMonth")}
-            </span>
+            <span className="text-right">{monthlyCommissionLabel}</span>
             <span className="text-right">
               {invoicing("commissionRemaining")}
             </span>

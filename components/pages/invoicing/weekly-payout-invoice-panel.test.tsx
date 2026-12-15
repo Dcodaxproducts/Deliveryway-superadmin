@@ -55,6 +55,11 @@ vi.mock("next-intl", () => ({
       grossPaidOrders: "Gross Paid Orders",
       commissionAccruedSeparately:
         "Commission accrued this payout (billed separately)",
+      commissionAccruedThisMonth:
+        "Commission accrued this month (billed separately)",
+      serviceFeeAccruedDeductedThisMonth:
+        "Service fee accrued/deducted this month",
+      commissionThisMonth: "Commission this month",
       restaurantTransactionFeesTaxIncluded:
         "Restaurant-paid transaction fees (tax included)",
       restaurantTransactionFeesTaxExcluded:
@@ -266,6 +271,17 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
               restaurantPayoutAmount: netAmount,
             },
           ],
+          monthlyBilling: {
+            months: [
+              {
+                month: "2026-11",
+                commissionDeductedThisMonth: commissionAmount,
+                commissionCapRemaining: 0,
+                monthlyFeeDeductedThisMonth: 0,
+                monthlyFeeOutstandingAmount: 0,
+              },
+            ],
+          },
         },
       });
 
@@ -275,6 +291,12 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
       expect(
         screen.getByText("Commission accrued this payout (billed separately)"),
       ).toBeTruthy();
+      expect(
+        screen.getByText("Commission accrued this month (billed separately)"),
+      ).toBeTruthy();
+      expect(
+        screen.queryByText("Service fee accrued/deducted this month"),
+      ).toBeNull();
       expect(
         screen.getAllByText("Restaurant-paid transaction fees (tax included)"),
       ).toHaveLength(1);
@@ -322,6 +344,17 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
           reconciliationDifferenceAmount: 0,
           currency: "EUR",
         },
+        monthlyBilling: {
+          months: [
+            {
+              month: "2026-11",
+              commissionDeductedThisMonth: 12.34,
+              commissionCapRemaining: 0,
+              monthlyFeeDeductedThisMonth: 0,
+              monthlyFeeOutstandingAmount: 0,
+            },
+          ],
+        },
       },
     });
 
@@ -334,6 +367,9 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
     ).toBeTruthy();
     expect(
       screen.getByText("Service fee deducted (tax included)"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Service fee accrued/deducted this month"),
     ).toBeTruthy();
     expect(screen.getByText("Total payout deductions")).toBeTruthy();
     expect(screen.getByText("Net Restaurant Payout")).toBeTruthy();
