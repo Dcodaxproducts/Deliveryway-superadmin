@@ -568,6 +568,16 @@ function PayoutPreview({
   const serviceFeeLabel = invoice.totals?.serviceFeeTaxIncluded
     ? invoicing("serviceFeeTaxIncluded")
     : invoicing("serviceFeeTaxExcluded");
+  const commissionTreatment = invoice.totals?.platformCommissionTreatment;
+  const isCommissionBilledSeparately =
+    commissionTreatment === "BILLED_SEPARATELY_NOT_DEDUCTED";
+  const isCommissionDeductedAsServiceFee =
+    commissionTreatment === "DEDUCTED_AS_SERVICE_FEE";
+  const reconciliationHelpKey = isCommissionDeductedAsServiceFee
+    ? "payoutReconciliationHelpDeducted"
+    : isCommissionBilledSeparately
+      ? "payoutReconciliationHelpBilledSeparately"
+      : "payoutReconciliationHelp";
 
   return (
     <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
@@ -594,18 +604,17 @@ function PayoutPreview({
         />
         <PayoutMetric
           label={invoicing("platformCollectedAmount")}
-          value={formatMoney(
-            invoice.totals?.platformCollectedAmount,
-            currency,
-          )}
+          value={formatMoney(invoice.totals?.platformCollectedAmount, currency)}
         />
-        <PayoutMetric
-          label={invoicing("commissionAccruedSeparately")}
-          value={formatMoney(
-            invoice.totals?.platformCommissionAmount,
-            currency,
-          )}
-        />
+        {isCommissionBilledSeparately ? (
+          <PayoutMetric
+            label={invoicing("commissionAccruedSeparately")}
+            value={formatMoney(
+              invoice.totals?.platformCommissionAmount,
+              currency,
+            )}
+          />
+        ) : null}
         <PayoutMetric
           label={transactionFeeLabel}
           value={formatMoney(
@@ -642,7 +651,7 @@ function PayoutPreview({
         />
       </div>
       <p className="mt-3 text-xs leading-5 text-gray-600">
-        {invoicing("payoutReconciliationHelp")}
+        {invoicing(reconciliationHelpKey)}
       </p>
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -701,7 +710,6 @@ function PayoutPreview({
           ))}
         </div>
       ) : null}
-
     </div>
   );
 }

@@ -66,6 +66,10 @@ vi.mock("next-intl", () => ({
       netRestaurantPayout: "Net Restaurant Payout",
       reconciliationDifference: "Reconciliation difference",
       payoutReconciliationHelp:
+        "The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero.",
+      payoutReconciliationHelpDeducted:
+        "The service fee is included once in total deductions. The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero.",
+      payoutReconciliationHelpBilledSeparately:
         "The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero. Commission is billed separately and is not deducted here.",
     };
     return labels[key] ?? key;
@@ -295,6 +299,62 @@ describe("WeeklyPayoutInvoicePanel manual generation", () => {
       expect(screen.queryByText("Order ID")).toBeNull();
     },
   );
+
+  it("shows deducted commission once as the canonical service-fee deduction", async () => {
+    vi.mocked(previewManualRestaurantInvoice).mockResolvedValue({
+      data: {
+        invoiceNumber: "PREVIEW-DEDUCTED-SERVICE-FEE",
+        totals: {
+          ordersCount: 3,
+          grossAmount: 91.8,
+          platformCollectedAmount: 91.8,
+          platformCommissionAmount: 15.47,
+          platformCommissionDeductedAmount: 15.47,
+          platformCommissionTreatment: "DEDUCTED_AS_SERVICE_FEE",
+          restaurantTransactionFeeAmount: 3.68,
+          restaurantTransactionFeesTaxIncluded: true,
+          serviceFeeAmount: 999,
+          serviceFeeDeductedAmount: 15.47,
+          serviceFeeTaxIncluded: true,
+          previousPayoutAmount: 0,
+          totalDeductionsAmount: 19.15,
+          restaurantPayoutAmount: 72.65,
+          reconciliationDifferenceAmount: 0,
+          currency: "EUR",
+        },
+      },
+    });
+
+    renderPanel();
+    await selectRestaurantAndPreview();
+
+    expect(screen.getByText("Platform-collected amount")).toBeTruthy();
+    expect(
+      screen.getByText("Restaurant-paid transaction fees (tax included)"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Service fee deducted (tax included)"),
+    ).toBeTruthy();
+    expect(screen.getByText("Total payout deductions")).toBeTruthy();
+    expect(screen.getByText("Net Restaurant Payout")).toBeTruthy();
+    expect(screen.getByText("Reconciliation difference")).toBeTruthy();
+    expect(screen.getAllByText(formatMoney(91.8))).toHaveLength(1);
+    expect(screen.getAllByText(formatMoney(3.68))).toHaveLength(1);
+    expect(screen.getAllByText(formatMoney(15.47))).toHaveLength(1);
+    expect(screen.getAllByText(formatMoney(19.15))).toHaveLength(1);
+    expect(screen.getAllByText(formatMoney(72.65))).toHaveLength(1);
+    expect(screen.getAllByText(formatMoney(0))).not.toHaveLength(0);
+    expect(screen.queryByText(/billed separately/i)).toBeNull();
+    expect(
+      screen.getByText(
+        "The service fee is included once in total deductions. The API-reported platform-collected amount minus API-reported total deductions equals the API-reported net restaurant payout. The settlement reconciliation difference should be zero.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("€999.00")).toBeNull();
+    expect(screen.getByText("Shop ID #128")).toBeTruthy();
+    expect(screen.queryByText("restaurant-internal-cuid")).toBeNull();
+    expect(screen.queryByText("Order ID")).toBeNull();
+  });
 
   it("generates once, invalidates history, and navigates after success", async () => {
     let resolveGeneration: (value: typeof generated) => void = () => undefined;

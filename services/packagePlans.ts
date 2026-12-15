@@ -433,7 +433,10 @@ export type WeeklyPayoutInvoice = {
     platformCommissionAmount?: string | number | null;
     platformCommissionDeductedAmount?: string | number | null;
     platformCommissionTreatment?:
-      "BILLED_SEPARATELY_NOT_DEDUCTED" | string | null;
+      | "BILLED_SEPARATELY_NOT_DEDUCTED"
+      | "DEDUCTED_AS_SERVICE_FEE"
+      | string
+      | null;
     restaurantTransactionFeeAmount?: string | number | null;
     restaurantTransactionFeesTaxIncluded?: boolean | null;
     /** @deprecated Display the API's canonical serviceFeeDeductedAmount. */
